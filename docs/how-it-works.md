@@ -80,6 +80,16 @@ Cloudflare D1 不支援跨多個查詢的交易，Prisma 的 `$transaction` 在 
 
 標成 `inSequence(...)` 的地方，就是原本用交易、現在照順序做的地方，旁邊都有註解說明中途失敗為什麼沒關係。
 
+## 程式和資料庫的距離
+
+D1 的資料庫固定在一個地方，Worker 預設在使用者連進 Cloudflare 的機房執行。兩邊離得遠時，頁面要等的時間大約是「查詢的輪數 × 來回一次的時間」。
+
+2026-12-19 從台灣實測：使用者從聖荷西（SJC）連進 Cloudflare，資料庫在新加坡（SIN），當時首頁要依序查 11 輪。伺服器處理首頁的時間，中位數是 2.3 秒；把 Worker 固定在新加坡之後是 0.46 秒。
+
+- **減少輪數**：首頁現在只要 2～3 輪，伺服器時間的中位數降到 0.26 秒。`src/gosho-db/roundTrips.ts` 給測試計算輪數，超過上限測試就會失敗。
+- **預先載入**：主要的頁面和設定頁會在背景先載好，點下去不用等網路。打開御書和存檔還是要等。
+- **固定 Worker 的位置**：在 `wrangler.jsonc` 設 [`placement.region`](https://developers.cloudflare.com/workers/configuration/placement/)。每個人的資料庫位置不一樣，所以 repo 裡沒有預設值，做法在[安裝說明](install.md#每點一下都要等讓程式靠近資料庫選用)。
+
 ## 陣列欄位
 
 SQLite 沒有陣列欄位，段落編號這類清單存成 JSON。`src/gosho-db/index.ts` 讓 TypeScript 把它們當成 `string[]`、`number[]`，程式其他地方不用改。
