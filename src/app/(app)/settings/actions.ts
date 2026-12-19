@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dispatchNow } from "~/actions/dispatchNow";
+import { removePasskey } from "~/auth/passkeys";
 import { requireMember } from "~/auth/requireMember";
 import { db } from "~/db";
 import { getServerEnv } from "~/env";
@@ -91,5 +92,12 @@ export async function unlinkTelegramAction() {
   const { memberId } = await requireMember(SETTINGS);
   await unlinkTelegram(db(), memberId);
   revalidatePath("/");
+  revalidatePath(SETTINGS);
+}
+
+export async function removePasskeyAction(formData: FormData) {
+  const { memberId } = await requireMember(SETTINGS);
+  const id = formData.get("id");
+  if (typeof id === "string") await removePasskey(db(), memberId, id);
   revalidatePath(SETTINGS);
 }
