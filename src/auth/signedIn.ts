@@ -3,14 +3,20 @@ import { NextResponse } from "next/server";
 import { db } from "~/db";
 import type { ServerEnv } from "~/env";
 import { rememberOrigin } from "~/origin";
-import { runInBackground } from "~/platform";
+import { runInBackground, startFetchingBook } from "~/platform";
 import { setUpTelegramBot } from "~/telegram/setup";
 
 import { sessionCookie } from "./session";
 
-/** After any sign-in: remember the address and set up the bot. */
+/** After any sign-in: remember the address, see to the fetch and set up the bot. */
 export async function afterSignIn(env: ServerEnv, origin: string): Promise<void> {
   await rememberOrigin(db(), origin);
+  runInBackground(
+    startFetchingBook().catch((error: unknown) => {
+      // The Cron Trigger tries again within ten minutes.
+      console.error("Could not start fetching the 御書", error);
+    }),
+  );
   if (env.telegram) {
     const setup = setUpTelegramBot({
       botToken: env.telegram.botToken,

@@ -26,6 +26,14 @@ export type GoshoPage = GoshoPageId & {
 export const goshoPageUrl = ({ volume, page }: GoshoPageId) =>
   `${SGILIBRARY_ORIGIN}/letter_detail/${page}?volumes=${encodeURIComponent(volume)}`;
 
+const USER_AGENT = "gosho-daily (a personal, self-hosted reading app)";
+
+export async function readFromSite(url: string): Promise<string> {
+  const response = await fetch(url, { headers: { "user-agent": USER_AGENT } });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  return response.text();
+}
+
 export function volumeNumber(volume: string): number {
   return volume === "別冊" ? 7 : Number(volume);
 }

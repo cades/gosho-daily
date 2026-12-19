@@ -13,7 +13,7 @@ pnpm content import-content --sample   # 放一份假字的範例內容
 pnpm dev                     # http://localhost:3010
 ```
 
-`pnpm dev` 用的是本機的 D1 和 `.dev.vars`，跟部署後的 Worker 一樣。用 `GOSHO_DEV_LOGIN=1` 時，打開 `/dev/login` 就能直接登入。
+`pnpm dev` 用的是本機的 D1 和 `.dev.vars`，跟部署後的 Worker 一樣，但是不會抓御書：Workflow 要用下面的 `pnpm preview` 才會跑。用 `GOSHO_DEV_LOGIN=1` 時，打開 `/dev/login` 就能直接登入。
 
 想在本機用 Worker 的執行環境跑一次（比較接近正式環境）：
 
@@ -94,7 +94,7 @@ pnpm content generate-badges 你的內容檔.json badges.json
 
 | 路徑 | 做什麼 |
 |---|---|
-| `worker.ts` | 部署的 Worker：OpenNext 的 Next.js 加上每分鐘的排程 |
+| `worker.ts` | 部署的 Worker：OpenNext 的 Next.js、抓御書的 Workflow、每 10 分鐘的排程 |
 | `src/app/` | 頁面和 API（Next.js App Router） |
 | `src/official/` | 從 cht.sgilibrary.org 抓御書 |
 | `src/schedule/` | 什麼時候送哪一段、提醒 |

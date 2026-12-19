@@ -1,5 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+import { startFetching } from "~/official/startFetching";
+
 /**
  * What the running app needs from its host. Requests reach Cloudflare only
  * through this file, so moving to another host starts here.
@@ -22,6 +24,13 @@ export function hostVars(): Record<string, string> {
     // Outside a request, as in tests and scripts.
     return {};
   }
+}
+
+/** Makes sure the 御書 is being fetched, unless the whole book is in. */
+export async function startFetchingBook(): Promise<void> {
+  const { DB, FETCH_BOOK } = getCloudflareContext().env;
+  // `pnpm dev` has no Workflows.
+  if (FETCH_BOOK) await startFetching(DB, FETCH_BOOK);
 }
 
 /** Lets work finish after the response has been sent. */
