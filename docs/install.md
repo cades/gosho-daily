@@ -1,0 +1,138 @@
+# 安裝說明：架一個只給自己用的讀御書 app
+
+裝好之後，你會有一個自己的網址，每天照你選的時間送一段御書到 Telegram（選用），也可以直接在網站上讀。
+
+不用會寫程式，跟著點就好，大約 15 分鐘。全部免費。
+
+## 先準備帳號
+
+| 帳號 | 做什麼 | 費用 |
+|---|---|---|
+| [GitHub](https://github.com/signup) | 放你自己的那一份程式 | 免費 |
+| [Cloudflare](https://dash.cloudflare.com/sign-up) | 執行程式、存資料的地方 | 免費 |
+| [Telegram](https://telegram.org)（選用） | 每天收到御書 | 免費 |
+
+每個人都要架**自己的一份**。御書有版權，網站的條款只允許個人使用，所以不能共用別人的網址和鑰匙。
+
+## 第 1 步：產生一把鑰匙
+
+鑰匙就是一組很長的密碼，只有你知道。登入你的 app 要用它，別人拿到你的網址也進不去。
+
+用 iPhone／Mac 的「密碼」App，或任何密碼管理器，產生一組**至少 20 個字**的密碼，只用英文、數字、連字號。先存在密碼管理器裡，等一下要貼。
+
+## 第 2 步：一鍵部署
+
+點這個按鈕：
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily-public)
+
+1. 登入 Cloudflare，再連結你的 GitHub。
+2. 名稱可以不改。它會在你的 GitHub 建一個 repo、在你的 Cloudflare 建一個 Worker 和一個 D1 資料庫。
+3. 如果畫面要你填 `GOSHO_KEY`，貼上第 1 步的鑰匙。
+4. 按 Deploy（部署），等它跑完，大約 3～5 分鐘。
+
+部署完會看到你的網址，長這樣：
+
+```
+https://gosho-daily.你的名字.workers.dev
+```
+
+## 第 3 步：確認鑰匙設好了
+
+打開你的網址。
+
+- 看到「鑰匙」輸入框：鑰匙已經設好，跳到第 4 步。
+- 看到「這個網站還沒設定鑰匙」：照下面設定。
+
+1. 打開 [Cloudflare 後台](https://dash.cloudflare.com) → **Workers & Pages** → 點你的 Worker（沒改名的話叫 **gosho-daily**）。
+2. 到 **Settings** → **Variables and Secrets** → **Add**。
+3. Type 選 **Secret**，Variable name 填 `GOSHO_KEY`，Value 貼上你的鑰匙。
+4. 按 **Deploy**（或 Save），回到你的網址重新整理。
+
+## 第 4 步：登入，等御書抓進來
+
+1. 在你的網址輸入鑰匙登入。
+2. 第一次會請你挑一條學習路線（例如「第 1 冊，照頁序」）、頻率和時間。
+
+剛裝好時，Worker 正在背景從官網把御書抓進你的資料庫：每分鐘幾頁，全部抓完大約要半天。畫面上會寫目前抓到哪裡；已經抓到的篇馬上就能讀，不用等全部抓完。
+
+## 第 5 步：接 Telegram（選用）
+
+想每天在 Telegram 收到御書，要建一個只屬於你的 bot。
+
+1. 在 Telegram 找 [@BotFather](https://t.me/BotFather)，傳 `/newbot`，照它的問題取名字。
+2. 它最後會給你兩樣東西：bot 的帳號（`@` 開頭，例如 `@my_gosho_bot`）和一串 token（像 `123456:ABC-...`）。token 等於 bot 的密碼，不要給別人。
+3. 回到 Cloudflare 後台你的 Worker → **Settings** → **Variables and Secrets**，加兩個：
+   - Type **Secret**，名稱 `TELEGRAM_BOT_TOKEN`，值是那串 token。
+   - Type **Text**，名稱 `TELEGRAM_BOT_USERNAME`，值是 bot 的帳號（`@` 可加可不加）。
+4. 按 **Deploy**（或 Save）。
+5. 回到你的網址，**登出再登入一次**。登入時程式會自動把 bot 接到你的網址。
+6. 到「通知設定」頁，按「連結 Telegram」，照畫面在 Telegram 按「開始」。
+
+接好之後，每天會照你選的時間收到一段，讀完才送下一段。在 Telegram 傳 `/pause` 暫停、`/resume` 恢復。
+
+連結好之後，從 Telegram 的「讀這段」按鈕打開 app 不用再登入：Telegram 會帶一份用你的 bot token 簽過的身分資料，app 確認是你連結的那個 Telegram 帳號就直接讓你進來，別人的 Telegram 帳號打不開。
+
+## 第 6 步：改用 email 驗證碼登入（選用，建議）
+
+每次換瀏覽器或用手機都要貼鑰匙很麻煩。用 Cloudflare 的 Access 可以改成「輸入 email，收信拿 6 位數驗證碼」登入，只有你的 email 收得到碼。鑰匙還是要留著（其他祕密都是從它算出來的），也可以當備用登入方式。
+
+Access 只擋**登入那一個路徑**（`/api/sign-in/access`）。通過之後，app 自己給你一個 30 天的登入狀態，所以網站其他頁、Telegram 的「讀這段」、bot 的 webhook 和排程都不經過 Access，不用另外設放行規則。
+
+> 不要用 Worker 設定頁裡那個一鍵「Enable Cloudflare Access」。它會擋住整個 Worker，連 Telegram 和 bot 的 webhook 也一起擋掉。
+
+1. **開 Zero Trust**：Cloudflare 後台左邊選 **Zero Trust**，取一個 team name（例如 `myteam`，之後的登入頁會在 `myteam.cloudflareaccess.com`）。方案選 **Free**（最多 50 位使用者免費）。依照 Cloudflare 官方文件，選 Free 也要先填付款資料，但不會收費。
+2. **加 email 驗證碼登入方式**：在 Zero Trust 的設定裡找 **Identity providers**（登入方式），新增 **One-time PIN**。
+3. **建一個只擋登入路徑的應用程式**：Zero Trust → **Access** → **Applications** → 新增一個 **Self-hosted** 應用程式。
+   - 網域填你的 Worker 網址（例如 `gosho-daily.你的子網域.workers.dev`），**路徑填 `api/sign-in/access`**。
+   - Session duration 建議 24 小時就好：Access 只在登入那一下用到，app 自己的登入會維持 30 天。
+   - 登入方式只勾 One-time PIN，可以打開「只有一種登入方式時直接跳過選擇畫面」之類的選項。
+   - 政策（Policy）選 **Allow**，Include 選 **Emails**，填你自己的 email。只填你自己。
+4. **複製 AUD**：存好後打開這個應用程式，複製 **Application Audience (AUD) Tag**。
+5. **告訴 app**：回到 Workers & Pages → 你的 Worker → **Settings** → **Variables and Secrets**，加三個 **Text** 變數，然後按 **Deploy**（或 Save）：
+   - `ACCESS_TEAM_DOMAIN`：你的 team name，例如 `myteam`（填 `myteam.cloudflareaccess.com` 也可以）。
+   - `ACCESS_AUD`：第 4 步複製的 AUD。
+   - `OWNER_EMAIL`：你的 email，要跟第 3 步政策裡填的一樣。
+6. **試試看**：開一個無痕視窗打開你的網址。它會跳到 Cloudflare 的登入頁，輸入 email、到信箱拿驗證碼，貼上之後就回到 app 了。
+
+app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），email 不是 `OWNER_EMAIL` 就不讓進。設好之後，登入頁會直接帶你去輸入 email；想用鑰匙登入，打開 `你的網址/login?method=key`。登出之後也會停在鑰匙登入頁，按「用 email 驗證碼登入」就能再進來。
+
+## 更新到新版
+
+平常不用更新。遇到下面「卡住了？」寫著要更新的問題，或想用新功能時再做，大約 5 分鐘，要用電腦。
+
+你的網址、鑰匙、讀過的進度和筆記都會留著。
+
+1. **下載新版**：點[這個連結](https://github.com/cades/gosho-daily-public/archive/refs/heads/main.zip)，會下載一個 zip 檔。解壓縮後打開資料夾，一直點進去，直到看見 `src` 資料夾和 `package.json`。
+2. **打開你自己的那一份**：登入 [GitHub](https://github.com)，點右上角頭像 → **Repositories**，點第 2 步部署時建立的那個 repo。網址裡要是**你的** GitHub 帳號，不是 `cades`。
+3. 點檔案列表上方的 **Add file** → **Upload files**。
+4. 回到剛才解壓縮的資料夾，把裡面的東西全部拖進 GitHub 的頁面。GitHub 一次最多只能上傳 100 個檔案，太多的話先拖 `src` 以外的，再分幾次拖 `src` 裡的資料夾。
+5. 看一下列出來的檔名：要像 `src/env.ts`，不能是 `gosho-daily-main/src/env.ts`。是後者的話，表示拖到外面那層資料夾了，重新整理頁面再拖一次。
+6. 拉到最下面，選 **Commit directly to the `main` branch**，按 **Commit changes**。
+7. Cloudflare 會自動重新部署，資料庫要改的地方也會自動改，大約 3～5 分鐘。回到 repo 的首頁，檔案列表上方的黃點變成綠色勾勾，就更新好了。
+
+出現紅色叉叉表示這次沒有更新成功，原本的版本會繼續運作。到[這裡](https://github.com/cades/gosho-daily-public/issues)開一個 issue，附上截圖。
+
+不要用「再按一次部署按鈕」來更新：那個按鈕是用來裝新的一份，不是更新原本那份。
+
+## 卡住了？
+
+| 狀況 | 怎麼辦 |
+|---|---|
+| 網站說「這個網站還沒設定鑰匙」 | 做第 3 步 |
+| 網站說「GOSHO_KEY 太短了」 | 鑰匙至少要 12 個字，建議 20 個字以上。到第 3 步換一把長的 |
+| 鑰匙不對 | 確認輸入的跟 Cloudflare 裡 `GOSHO_KEY` 的值一樣，前後沒有多的空白 |
+| 想換鑰匙 | 照第 3 步改成新的。所有登入中的裝置會被登出，Telegram 裡舊的連結也會失效，用新鑰匙重新登入就好 |
+| 一直顯示「正在從官網抓御書」，數字不動 | 官網可能暫時沒回應，程式會每 10 分鐘再試。超過一天都沒動，到 [這裡](https://github.com/cades/gosho-daily-public/issues) 開 issue |
+| 登入頁說「沒有收到 Cloudflare Access 的登入資料」 | Access 應用程式的路徑要是 `api/sign-in/access`，`ACCESS_AUD` 要跟那個應用程式的 AUD 一樣。先用鑰匙登入 |
+| 登入頁說「這個 email 不是這個網站的擁有者」 | `OWNER_EMAIL` 要跟你收驗證碼的 email 一樣 |
+| Telegram 收不到 | 確認第 5 步兩個設定都加了，而且加完之後有登出再登入一次 |
+| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily-public/issues) 開一個 issue，附上截圖 |
+
+## 注意
+
+- 這不是創價學會的官方工具。信仰和教學上的問題，以學會的指導為準。
+- 抓下來的字可能因為官網改版而解析錯。引用之前點「官網原文」連結核對，以官網和紙本為準。
+- 鑰匙和 Telegram token 要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
+- 只給自己學習用。不要把網址和鑰匙給別人，也不要把全文匯出或大量轉貼。
+- 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)。

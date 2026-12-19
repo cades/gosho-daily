@@ -1,0 +1,63 @@
+{
+  "name": "gosho-daily",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3010",
+    "build": "next build",
+    "preview": "opennextjs-cloudflare build && wrangler d1 migrations apply DB --local && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && wrangler d1 migrations apply DB --remote && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migration": "node scripts/new-migration.mjs",
+    "content": "tsx --import ./scripts/wasm-module.mjs src/gosho-db/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-d1": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "node-html-parser": "^9.0.22",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "unist-util-visit": "^5.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "d3-geo": "3.1.1",
+    "prisma": "7.10.1",
+    "remark-parse": "^11.0.0",
+    "tailwindcss": "^4.3.5",
+    "topojson-client": "3.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "unified": "^11.0.5",
+    "vitest": "^3.2.7",
+    "world-atlas": "2.0.2",
+    "wrangler": "4.176.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "esbuild",
+      "prisma",
+      "workerd",
+      "sharp"
+    ]
+  },
+  "packageManager": "pnpm@10.28.0"
+}

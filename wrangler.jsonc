@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gosho-daily",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keep the text variables set in the dashboard (Telegram, Access) on deploy.
+  "keep_vars": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gosho-daily",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Every minute: send the day's reading and reminders when they are due.
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

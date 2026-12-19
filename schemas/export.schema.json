@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "gosho-daily-export"
+    },
+    "version": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 1
+        },
+        {
+          "type": "number",
+          "const": 2
+        }
+      ]
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+      "description": "ISO 8601 with a time zone"
+    },
+    "settings": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "PAUSED",
+                "UNSUBSCRIBED"
+              ]
+            },
+            "intervalDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sendMinute": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1439,
+              "description": "Minutes after midnight, the reader's time"
+            },
+            "currentRouteId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onboardedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                  "description": "ISO 8601 with a time zone"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "intervalDays",
+            "sendMinute",
+            "currentRouteId",
+            "onboardedAt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "readingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The reading's id in the app that wrote the file"
+          },
+          "readingTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goshoId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goshoTitle": {
+            "type": "string"
+          },
+          "location": {
+            "description": "Needed to import into a database with other reading ids",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "volume": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Volume of the 御書文白並列本: 1 to 6, and 7 for 別冊"
+                  },
+                  "firstPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "lastPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "volume",
+                  "firstPage",
+                  "lastPage"
+                ],
+                "additionalProperties": false,
+                "description": "The pages a reading covers in the 御書文白並列本 (the page numbers cht.sgilibrary.org uses)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paragraphId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paragraphPage": {
+            "description": "The page of paragraphId, if any",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "ISO 8601 with a time zone"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "ISO 8601 with a time zone"
+          }
+        },
+        "required": [
+          "id",
+          "readingId",
+          "readingTitle",
+          "goshoId",
+          "goshoTitle",
+          "paragraphId",
+          "body",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "completions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "readingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The reading's id in the app that wrote the file"
+          },
+          "readingTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goshoId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goshoTitle": {
+            "type": "string"
+          },
+          "location": {
+            "description": "Needed to import into a database with other reading ids",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "volume": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Volume of the 御書文白並列本: 1 to 6, and 7 for 別冊"
+                  },
+                  "firstPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "lastPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "volume",
+                  "firstPage",
+                  "lastPage"
+                ],
+                "additionalProperties": false,
+                "description": "The pages a reading covers in the 御書文白並列本 (the page numbers cht.sgilibrary.org uses)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paragraphIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "ISO 8601 with a time zone"
+          }
+        },
+        "required": [
+          "readingId",
+          "readingTitle",
+          "goshoId",
+          "goshoTitle",
+          "paragraphIds",
+          "completedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "deliveries": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "readingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The reading's id in the app that wrote the file"
+          },
+          "readingTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goshoId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goshoTitle": {
+            "type": "string"
+          },
+          "location": {
+            "description": "Needed to import into a database with other reading ids",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "volume": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Volume of the 御書文白並列本: 1 to 6, and 7 for 別冊"
+                  },
+                  "firstPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "lastPage": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "volume",
+                  "firstPage",
+                  "lastPage"
+                ],
+                "additionalProperties": false,
+                "description": "The pages a reading covers in the 御書文白並列本 (the page numbers cht.sgilibrary.org uses)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "ISO 8601 with a time zone"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "COMPLETED",
+              "SWAPPED"
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "description": "ISO 8601 with a time zone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "readingId",
+          "readingTitle",
+          "goshoId",
+          "goshoTitle",
+          "routeId",
+          "sentAt",
+          "outcome",
+          "closedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "badges": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "badgeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "awardedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "ISO 8601 with a time zone"
+          }
+        },
+        "required": [
+          "badgeId",
+          "title",
+          "description",
+          "awardedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dailyPractice": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "gongyoAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                "description": "ISO 8601 with a time zone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "gongyoAt",
+          "goal"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "exportedAt",
+    "settings",
+    "notes",
+    "completions"
+  ],
+  "additionalProperties": false,
+  "title": "gosho-daily export, version 2"
+}

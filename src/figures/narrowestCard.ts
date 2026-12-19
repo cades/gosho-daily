@@ -1,0 +1,1 @@
+export const NARROWEST_CONTENT_WIDTH = 278;

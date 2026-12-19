@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f4eee2;
+  --card: #fbf8f1;
+  --foreground: #2a2420;
+  --muted: #ebe3d2;
+  --muted-foreground: #6e6456;
+  --border: #e2d8c4;
+  --nav: #efe7d8;
+  --accent: #ad3c27;
+  --accent-foreground: #ffffff;
+  --warning: #8a5a00;
+  --success: #3f6f3a;
+  --highlight: #f6e8c0;
+  --overlay: rgb(42 36 32 / 0.35);
+  --ring-xin: #c0432c;
+  --ring-xin-track: #9a7e74;
+  --ring-xing: #cf9425;
+  --ring-xing-text: #a8740f;
+  --ring-xing-track: #9d8d72;
+  --ring-xue: #3f5f8a;
+  --ring-xue-track: #74849e;
+  --on-ring: #ffffff;
+  --map-sea: #dde4ea;
+  --map-land: #efe7d6;
+  --map-coast: #bfb197;
+  --paper: #fffdf6;
+  --paper-ink: #2a2420;
+  --book-cover: #34506f;
+  --book-slip: #f7f1e1;
+  --book-slip-ink: #2a2420;
+  --figure-fill: #ebe3d2;
+  --figure-line: #e2d8c4;
+  --stay-gold: #cf9425;
+  --on-stay-gold: #2a2420;
+  --stay-blue: #3f5f8a;
+  --on-stay-blue: #ffffff;
+  --stay-green: #3f6f3a;
+  --on-stay-green: #ffffff;
+  --gift-ink: #3a322b;
+  --gift-paper: #fffdf6;
+  --gift-straw: #e8d9b5;
+  --gift-earth: #b89b72;
+  --gift-persimmon: #c27f5a;
+  --gift-leaf: #9ba67b;
+  --gift-indigo: #6f829c;
+  --gift-soot: #6e6456;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #1b1814;
+    --card: #25211c;
+    --foreground: #ece4d4;
+    --muted: #2c2721;
+    --muted-foreground: #9a907f;
+    --border: #38322a;
+    --nav: #16130f;
+    --accent: #e8745d;
+    --accent-foreground: #1b1814;
+    --warning: #e5ad45;
+    --success: #9cc58f;
+    --highlight: #403420;
+    --overlay: rgb(0 0 0 / 0.6);
+    --ring-xin: #e2674f;
+    --ring-xin-track: #39241d;
+    --ring-xing: #e5ad45;
+    --ring-xing-text: #e5ad45;
+    --ring-xing-track: #392e1b;
+    --ring-xue: #7f9fd0;
+    --ring-xue-track: #2a2c30;
+    --on-ring: #1b1814;
+    --map-sea: #1c232b;
+    --map-land: #322c24;
+    --map-coast: #554b3d;
+    --paper: #3a342a;
+    --paper-ink: #efe6d3;
+    --book-cover: #4a6890;
+    --book-slip: #e9dfc8;
+    --book-slip-ink: #2a2420;
+    --figure-fill: #38322a;
+    --figure-line: #5c5345;
+    --stay-gold: #e5ad45;
+    --on-stay-gold: #1b1814;
+    --stay-blue: #7f9fd0;
+    --on-stay-blue: #1b1814;
+    --stay-green: #9cc58f;
+    --on-stay-green: #1b1814;
+    --gift-ink: #1b1814;
+    --gift-paper: #e6dcc7;
+    --gift-straw: #cbb98f;
+    --gift-earth: #a68a62;
+    --gift-persimmon: #bf7c5a;
+    --gift-leaf: #8f9c71;
+    --gift-indigo: #72849f;
+    --gift-soot: #857a69;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-nav: var(--nav);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-highlight: var(--highlight);
+  --color-overlay: var(--overlay);
+  --color-ring-xin: var(--ring-xin);
+  --color-ring-xin-track: var(--ring-xin-track);
+  --color-ring-xing: var(--ring-xing);
+  --color-ring-xing-text: var(--ring-xing-text);
+  --color-ring-xing-track: var(--ring-xing-track);
+  --color-ring-xue: var(--ring-xue);
+  --color-ring-xue-track: var(--ring-xue-track);
+  --color-on-ring: var(--on-ring);
+  --color-map-sea: var(--map-sea);
+  --color-map-land: var(--map-land);
+  --color-map-coast: var(--map-coast);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-book-cover: var(--book-cover);
+  --color-book-slip: var(--book-slip);
+  --color-book-slip-ink: var(--book-slip-ink);
+  --color-figure-fill: var(--figure-fill);
+  --color-figure-line: var(--figure-line);
+  --color-stay-gold: var(--stay-gold);
+  --color-on-stay-gold: var(--on-stay-gold);
+  --color-stay-blue: var(--stay-blue);
+  --color-on-stay-blue: var(--on-stay-blue);
+  --color-stay-green: var(--stay-green);
+  --color-on-stay-green: var(--on-stay-green);
+  --color-gift-ink: var(--gift-ink);
+  --color-gift-paper: var(--gift-paper);
+  --color-gift-straw: var(--gift-straw);
+  --color-gift-earth: var(--gift-earth);
+  --color-gift-persimmon: var(--gift-persimmon);
+  --color-gift-leaf: var(--gift-leaf);
+  --color-gift-indigo: var(--gift-indigo);
+  --color-gift-soot: var(--gift-soot);
+}
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
+  --font-serif: "Noto Serif TC", "Songti TC", serif;
+  --animate-stamp: stamp 0.4s ease-out;
+  --animate-sheet-up: sheet-up 0.25s ease-out;
+
+  @keyframes stamp {
+    from {
+      transform: scale(1.25);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

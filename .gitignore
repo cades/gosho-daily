@@ -1,0 +1,18 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.outbox/
+*.tsbuildinfo
+next-env.d.ts
+src/gosho-db/generated/
+# Real pages kept for checking the parser; never committed.
+research/
+.DS_Store
+
+# Notes you make with an AI agent: derived from copyrighted text, keep them out of git.
+/notes/

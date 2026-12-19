@@ -1,0 +1,88 @@
+{
+  "kind": "gosho-daily-notes",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T12:00:00+08:00",
+  "gosho": [
+    {
+      "id": "901",
+      "summary": "這是一段範例概要，全部是假文字。\n\n第二段說明這封信的重點，並在句尾標出依據的頁碼〔9:1〕。",
+      "background": "### 收信人是誰\n\n範例收信人是一位虛構的人物〔9:1〕。\n\n### 寫信的時候\n\n範例背景說明寫信當時發生的事〔9:2〕。",
+      "outline": [
+        {
+          "label": "開頭",
+          "firstParagraphId": "9-1-1",
+          "lastParagraphId": "9-1-2",
+          "summary": "範例：先感謝對方的心意。"
+        },
+        {
+          "label": "主旨",
+          "firstParagraphId": "9-1-3",
+          "lastParagraphId": "9-1-3",
+          "summary": "範例：說明信的主旨。"
+        }
+      ],
+      "figures": [
+        {
+          "title": "寫給範例收信人的信",
+          "tab": "信",
+          "form": "letter",
+          "event": null,
+          "eventBlocks": [],
+          "blocks": [
+            {
+              "type": "facts",
+              "heading": null,
+              "partial": false,
+              "rows": [
+                { "label": "收信人", "text": "範例收信人", "term": null, "sources": ["〔9:1〕"] },
+                { "label": "寫信的地方", "text": "範例地點", "term": null, "sources": ["〔9:2〕"] }
+              ]
+            }
+          ],
+          "sections": ["信"],
+          "extraItems": [],
+          "reading": null
+        }
+      ],
+      "sources": [
+        {
+          "title": "御書第 9 冊第 1 頁（範例）",
+          "url": "https://cht.sgilibrary.org/letter_detail/1?volumes=1"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "example-2026-1",
+      "examId": "example-2026",
+      "exam": "範例考試",
+      "year": 2026,
+      "kind": "choice",
+      "passage": null,
+      "stem": "範例題目：這封信最先感謝的是什麼？",
+      "options": ["範例選項甲", "範例選項乙", "範例選項丙"],
+      "answerIndex": 0,
+      "readingIds": ["901@9-1-1"],
+      "source": {
+        "title": "範例考試 2026 年試題與解答（範例）",
+        "url": "https://www.twsgi.org.tw/buddha-detail.php?b_id=1742"
+      }
+    },
+    {
+      "id": "example-2026-2",
+      "examId": "example-2026",
+      "exam": "範例考試",
+      "year": 2026,
+      "kind": "fill",
+      "passage": "範例引文：（　）是這封信的主旨。",
+      "stem": "請填入括號裡的詞。",
+      "answers": ["範例答案"],
+      "readingIds": ["901@9-1-1"],
+      "source": {
+        "title": "範例考試 2026 年試題與解答（範例）",
+        "url": "https://www.twsgi.org.tw/buddha-detail.php?b_id=1742"
+      }
+    }
+  ]
+}

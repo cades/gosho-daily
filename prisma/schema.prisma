@@ -1,0 +1,381 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/gosho-db/generated/prisma"
+  runtime  = "cloudflare"
+  // The smaller query compiler keeps the Worker under the free plan's size limit.
+  compilerBuild = "small"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum SubscriberStatus {
+  ACTIVE
+  PAUSED
+  UNSUBSCRIBED
+}
+
+enum ChannelType {
+  EMAIL
+  TELEGRAM
+  LINE
+}
+
+enum DeliveryOutcome {
+  OPEN
+  COMPLETED
+  SWAPPED
+}
+
+enum NotificationType {
+  NEW_READING
+  REMINDER
+  BADGE
+}
+
+enum NotificationStatus {
+  SENDING
+  SENT
+  FAILED
+}
+
+enum GoshoStatus {
+  APPROVED
+  REVIEW
+  DRAFT
+}
+
+model Gosho {
+  id               String      @id
+  number           String?
+  title            String
+  aliases          Json @default("[]")
+  volume           Int
+  firstPage        Int
+  lastPage         Int
+  writtenText      String
+  writtenSortDate  String?
+  writtenPrecision String
+  writtenLeapMonth Boolean
+  age              String
+  recipient        String
+  summary          String
+  background       String
+  outline          Json
+  terms            Json
+  sutraQuotes      Json
+  links            Json
+  status           GoshoStatus
+  reviewedAt       String?
+  writtenAtPlace   String?
+  writtenAtSource  String?
+  recipientPeople  Json        @default("[]")
+  figures          Json?
+  figureChars      Int?
+  /// "ai" when the summary, background, outline and cards came from a notes file.
+  notesBy          String?
+  /// Where those notes came from: [{ title, url }].
+  notesSources     Json        @default("[]")
+  retiredAt        DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  paragraphs       Paragraph[]
+  readings         Reading[]
+}
+
+model Place {
+  name    String   @id
+  aliases Json @default("[]")
+  lon     Float
+  lat     Float
+  scale   String
+  stays   Json
+}
+
+model Event {
+  name          String  @id
+  label         String
+  date          String
+  dateEnd       String
+  place         String?
+  withDaishonin Boolean
+  source        String
+}
+
+model Person {
+  name  String @id
+  homes Json
+}
+
+model EntityPage {
+  kind        String
+  name        String
+  aliases     Json     @default("[]")
+  headword    String?
+  line        String   @default("")
+  facts       String   @default("")
+  received    Json     @default("[]")
+  mentioned   Json     @default("[]")
+  related     Json     @default("[]")
+  blocks      Json     @default("[]")
+  underReview Boolean  @default(true)
+
+  @@id([kind, name])
+}
+
+model Paragraph {
+  id         String @id
+  goshoId    String
+  gosho      Gosho  @relation(fields: [goshoId], references: [id])
+  order      Int
+  volume     Int
+  page       Int
+  pages      Json @default("[]")
+  classical  String
+  vernacular String
+
+  @@index([goshoId, order])
+}
+
+model Reading {
+  id               String       @id
+  goshoId          String
+  gosho            Gosho        @relation(fields: [goshoId], references: [id])
+  seq              Int
+  title            String?
+  firstParagraphId String
+  lastParagraphId  String
+  paragraphIds     Json @default("[]")
+  pageCount        Int
+  figureChars      Int?
+  retiredAt        DateTime?
+  routeItems       RouteItem[]
+  deliveries       Delivery[]
+  completions      Completion[]
+  notes            Note[]
+  examQuestions    ExamQuestionReading[]
+
+  @@index([goshoId, seq])
+}
+
+model DictionaryEntry {
+  id            Int    @id @default(autoincrement())
+  headword      String
+  entryHeadword String
+  body          String
+  url           String
+
+  @@index([headword])
+}
+
+model Route {
+  id          String      @id
+  title       String
+  description String
+  position    Int
+  retiredAt   DateTime?
+  items       RouteItem[]
+}
+
+model RouteItem {
+  routeId   String
+  route     Route   @relation(fields: [routeId], references: [id])
+  position  Int
+  readingId String
+  reading   Reading @relation(fields: [readingId], references: [id])
+
+  @@id([routeId, position])
+}
+
+model BadgeDefinition {
+  id          String       @id
+  title       String
+  description String
+  icon        String
+  position    Int
+  criteria    Json
+  retiredAt   DateTime?
+  awards      BadgeAward[]
+}
+
+model ContentRelease {
+  id              Int      @id @default(autoincrement())
+  schemaVersion   Int
+  generatedAt     DateTime
+  importedAt      DateTime @default(now())
+  allowUnapproved Boolean
+  includeReview   Boolean  @default(false)
+  counts          Json
+}
+
+model Subscriber {
+  memberId       String           @id
+  status         SubscriberStatus @default(ACTIVE)
+  intervalDays   Int              @default(1)
+  sendMinute     Int              @default(420)
+  currentRouteId String?
+  readyAt        DateTime?
+  lastSentAt     DateTime?
+  onboardedAt    DateTime?
+  lastVerifiedAt DateTime
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model ContactChannel {
+  id             String      @id @default(uuid())
+  memberId       String
+  type           ChannelType
+  address        String
+  displayName    String?
+  enabled        Boolean     @default(false)
+  disabledReason String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([memberId, type])
+  @@unique([type, address])
+}
+
+model ChannelLinkToken {
+  tokenHash String      @id
+  memberId  String
+  type      ChannelType
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Delivery {
+  id             String          @id @default(uuid())
+  memberId       String
+  readingId      String
+  reading        Reading         @relation(fields: [readingId], references: [id])
+  routeId        String?
+  paragraphIds   Json @default("[]")
+  sentAt         DateTime
+  reminderBaseAt DateTime
+  remindersSent  Int             @default(0)
+  lastReminderAt DateTime?
+  outcome        DeliveryOutcome @default(OPEN)
+  closedAt       DateTime?
+
+  @@index([memberId, outcome])
+}
+
+model Completion {
+  memberId     String
+  readingId    String
+  reading      Reading  @relation(fields: [readingId], references: [id])
+  paragraphIds Json @default("[]")
+  completedAt  DateTime @default(now())
+
+  @@id([memberId, readingId])
+}
+
+model Note {
+  id          String    @id @default(uuid())
+  memberId    String
+  readingId   String
+  reading     Reading   @relation(fields: [readingId], references: [id])
+  paragraphId String?
+  body        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([memberId, deletedAt])
+}
+
+model BadgeAward {
+  memberId       String
+  badgeId        String
+  badge          BadgeDefinition @relation(fields: [badgeId], references: [id])
+  awardedAt      DateTime        @default(now())
+  announcedAt    DateTime?
+  backfilled     Boolean         @default(false)
+  backfillSeenAt DateTime?
+
+  @@id([memberId, badgeId])
+}
+
+model NotificationEvent {
+  id         String                 @id @default(uuid())
+  memberId   String
+  type       NotificationType
+  dedupeKey  String                 @unique
+  payload    Json
+  createdAt  DateTime               @default(now())
+  deliveries NotificationDelivery[]
+}
+
+model NotificationDelivery {
+  id                String             @id @default(uuid())
+  eventId           String
+  event             NotificationEvent  @relation(fields: [eventId], references: [id])
+  channelType       ChannelType
+  channelAddress    String
+  status            NotificationStatus
+  attempts          Int                @default(1)
+  providerMessageId String?
+  error             String?
+  permanent         Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([eventId, channelType])
+}
+
+model DailyPractice {
+  memberId  String
+  day       String
+  gongyoAt  DateTime?
+  goal      String?
+  updatedAt DateTime  @updatedAt
+
+  @@id([memberId, day])
+}
+
+model ExamQuestion {
+  id          String                @id
+  examId      String
+  exam        String
+  year        Int
+  kind        String
+  passage     String?
+  stem        String
+  options     Json @default("[]")
+  answerIndex Int?
+  answers     Json @default("[]")
+  /// The official paper the question came from.
+  sourceTitle String?
+  sourceUrl   String?
+  readings    ExamQuestionReading[]
+}
+
+model ExamQuestionReading {
+  questionId String
+  question   ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  readingId  String
+  reading    Reading      @relation(fields: [readingId], references: [id])
+
+  @@id([questionId, readingId])
+  @@index([readingId])
+}
+
+// One row per app-wide setting, such as the site's own address (appOrigin),
+// remembered at sign-in so that the Cron Trigger can build links.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// A lease that stands in for Postgres advisory locks: D1 has no transactions
+// across requests, so the holder claims the row with a conditional write and
+// the lease runs out by itself if the holder dies.
+model Lease {
+  name      String   @id
+  holder    String
+  expiresAt DateTime
+}
