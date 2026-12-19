@@ -73,20 +73,20 @@ https://gosho-daily.你的名字.workers.dev
 
 連結好之後，從 Telegram 的「讀這段」按鈕打開 app 不用再登入：Telegram 會帶一份用你的 bot token 簽過的身分資料，app 確認是你連結的那個 Telegram 帳號就直接讓你進來，別人的 Telegram 帳號打不開。
 
-## 第 6 步：改用 email 驗證碼登入（選用，建議）
+## 第 6 步：改用 passkey 或 email 驗證碼登入（選用，建議）
 
-每次換瀏覽器或用手機都要貼鑰匙很麻煩。用 Cloudflare 的 Access 可以改成「輸入 email，收信拿 6 位數驗證碼」登入，只有你的 email 收得到碼。鑰匙還是要留著（其他祕密都是從它算出來的），也可以當備用登入方式。
+每次換瀏覽器或用手機都要貼鑰匙很麻煩。用 Cloudflare 的 Access 可以改成用 passkey（Face ID、Touch ID 或裝置密碼）登入，或是「輸入 email，收信拿 6 位數驗證碼」登入。兩種都只有你的 email 進得來。鑰匙還是要留著（其他祕密都是從它算出來的），也可以當備用登入方式。
 
 Access 只擋**登入那一個路徑**（`/api/sign-in/access`）。通過之後，app 自己給你一個 30 天的登入狀態，所以網站其他頁、Telegram 的「讀這段」、bot 的 webhook 和排程都不經過 Access，不用另外設放行規則。
 
 > 不要用 Worker 設定頁裡那個一鍵「Enable Cloudflare Access」。它會擋住整個 Worker，連 Telegram 和 bot 的 webhook 也一起擋掉。
 
 1. **開 Zero Trust**：Cloudflare 後台左邊選 **Zero Trust**，取一個 team name（例如 `myteam`，之後的登入頁會在 `myteam.cloudflareaccess.com`）。方案選 **Free**（最多 50 位使用者免費）。依照 Cloudflare 官方文件，選 Free 也要先填付款資料，但不會收費。
-2. **加 email 驗證碼登入方式**：在 Zero Trust 的設定裡找 **Identity providers**（登入方式），新增 **One-time PIN**。
+2. **加登入方式**：到 Zero Trust → **Integrations** → **Identity providers**，新增 **Passkeys** 和 **One-time PIN**（email 驗證碼）。已經在列表上的不用再加。
 3. **建一個只擋登入路徑的應用程式**：Zero Trust → **Access** → **Applications** → 新增一個 **Self-hosted** 應用程式。
    - 網域填你的 Worker 網址（例如 `gosho-daily.你的子網域.workers.dev`），**路徑填 `api/sign-in/access`**。
    - Session duration 建議 24 小時就好：Access 只在登入那一下用到，app 自己的登入會維持 30 天。
-   - 登入方式只勾 One-time PIN，可以打開「只有一種登入方式時直接跳過選擇畫面」之類的選項。
+   - 登入方式只勾 Passkeys 和 One-time PIN。
    - 政策（Policy）選 **Allow**，Include 選 **Emails**，填你自己的 email。只填你自己。
 4. **複製 AUD**：存好後打開這個應用程式，複製 **Application Audience (AUD) Tag**。
 5. **告訴 app**：回到 Workers & Pages → 你的 Worker → **Settings** → **Variables and Secrets**，加三個 **Text** 變數，然後按 **Deploy**（或 Save）：
@@ -94,8 +94,13 @@ Access 只擋**登入那一個路徑**（`/api/sign-in/access`）。通過之後
    - `ACCESS_AUD`：第 4 步複製的 AUD。
    - `OWNER_EMAIL`：你的 email，要跟第 3 步政策裡填的一樣。
 6. **試試看**：開一個無痕視窗打開你的網址。它會跳到 Cloudflare 的登入頁，輸入 email、到信箱拿驗證碼，貼上之後就回到 app 了。
+7. **建立你的 passkey**：前面只是允許用 passkey，你自己的還要建一次。用平常的瀏覽器視窗打開你的網址（還在登入狀態的話先登出，再按「用 passkey 或 email 登入」）：
+   1. 如果自動跳出 passkey 視窗，先取消。
+   2. 不要填 email 輸入框，那是收驗證碼用的。按 **Sign in with a passkey** → **Don't have a passkey? Set one up**。
+   3. 用 email 驗證碼確認身分，取個名字，按 **Add passkey**，照裝置的提示存起來。
+   4. 按 **Back to sign in**，用剛建好的 passkey 登入。
 
-app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），email 不是 `OWNER_EMAIL` 就不讓進。設好之後，登入頁會直接帶你去輸入 email；想用鑰匙登入，打開 `你的網址/login?method=key`。登出之後也會停在鑰匙登入頁，按「用 email 驗證碼登入」就能再進來。
+app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），email 不是 `OWNER_EMAIL` 就不讓進。設好之後，登入頁會直接帶你去 Cloudflare 的登入頁；想用鑰匙登入，打開 `你的網址/login?method=key`。登出之後也會停在鑰匙登入頁，按「用 passkey 或 email 登入」就能再進來。
 
 ## 更新到新版
 
