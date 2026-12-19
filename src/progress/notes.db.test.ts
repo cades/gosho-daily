@@ -15,6 +15,7 @@ import {
   createNote,
   deleteNote,
   listNotes,
+  loadNotesByGosho,
   updateNote,
 } from "./notes";
 
@@ -146,4 +147,48 @@ test("a retired reading takes notes only from members with records on it", async
   await expect(
     createNote(client, "m1", { readingId, paragraphId: null, body: "有紀錄" }),
   ).resolves.toMatchObject({ note: { body: "有紀錄" } });
+});
+
+test("groups notes by gosho in book order, oldest first, without deleted ones", async () => {
+  const write = async (inReading: string, body: string, memberId = "m1") =>
+    (
+      await createNote(client, memberId, {
+        readingId: inReading,
+        paragraphId: null,
+        body,
+      })
+    ).note;
+  await write("902@9-3-1", "篇二後段");
+  await write("902@9-2-1", "篇二前段");
+  await write("901@9-1-1", "篇一");
+  await write("901@9-1-1", "別人的", "m2");
+  await deleteNote(client, "m1", (await write("901@9-1-1", "刪掉")).id);
+
+  const groups = await loadNotesByGosho(client, "m1");
+
+  expect(
+    groups.map(({ gosho, notes }) => [
+      gosho.title,
+      notes.map(({ readingId: inReading, body }) => [inReading, body]),
+    ]),
+  ).toEqual([
+    ["測試篇一", [["901@9-1-1", "篇一"]]],
+    [
+      "測試篇二",
+      [
+        ["902@9-3-1", "篇二後段"],
+        ["902@9-2-1", "篇二前段"],
+      ],
+    ],
+  ]);
+});
+
+test("a member whose only note is deleted has no groups", async () => {
+  const { note } = await createNote(client, "m1", {
+    readingId,
+    paragraphId: null,
+    body: "刪掉",
+  });
+  await deleteNote(client, "m1", note.id);
+  expect(await loadNotesByGosho(client, "m1")).toEqual([]);
 });

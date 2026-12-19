@@ -4,6 +4,7 @@ import { readingHref } from "~/content/labels";
 import { formatTaipeiDateTime } from "~/content/taipeiDate";
 import { db } from "~/db";
 import { listGoals } from "~/practice/daily";
+import { loadNotesByGosho } from "~/progress/notes";
 
 import { GoalHistory } from "~/components/practice/GoalHistory";
 
@@ -59,41 +60,7 @@ export default async function NotesPage({
     );
   }
 
-  const notes = await db().note.findMany({
-    where: { memberId, deletedAt: null },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      id: true,
-      paragraphId: true,
-      body: true,
-      createdAt: true,
-      reading: {
-        select: {
-          id: true,
-          gosho: {
-            select: { id: true, title: true, volume: true, firstPage: true },
-          },
-        },
-      },
-    },
-  });
-
-  const groups = new Map<
-    string,
-    { gosho: (typeof notes)[number]["reading"]["gosho"]; notes: typeof notes }
-  >();
-  for (const note of notes) {
-    const { gosho } = note.reading;
-    const group = groups.get(gosho.id) ?? { gosho, notes: [] };
-    group.notes.push(note);
-    groups.set(gosho.id, group);
-  }
-  const ordered = [...groups.values()].sort(
-    (a, b) =>
-      a.gosho.volume - b.gosho.volume ||
-      a.gosho.firstPage - b.gosho.firstPage ||
-      (a.gosho.id < b.gosho.id ? -1 : 1),
-  );
+  const groups = await loadNotesByGosho(db(), memberId);
 
   return (
     <div className="pb-8">
@@ -101,22 +68,22 @@ export default async function NotesPage({
         我的筆記
       </h1>
       {tabSwitch}
-      {ordered.length === 0 && (
+      {groups.length === 0 && (
         <p className="mt-4 text-sm text-muted-foreground">
           你在閱讀時寫下的筆記會收在這裡。
         </p>
       )}
       <div className="mt-6 space-y-8">
-        {ordered.map(({ gosho, notes: goshoNotes }) => (
+        {groups.map(({ gosho, notes }) => (
           <section key={gosho.id}>
             <h2 className="font-serif text-lg font-bold text-foreground">
               〈{gosho.title}〉
             </h2>
             <ul className="mt-3 space-y-3">
-              {goshoNotes.map((note) => (
+              {notes.map((note) => (
                 <li key={note.id}>
                   <Link
-                    href={`${readingHref(note.reading.id)}${note.paragraphId ? `#p-${note.paragraphId}` : ""}`}
+                    href={`${readingHref(note.readingId)}${note.paragraphId ? `#p-${note.paragraphId}` : ""}`}
                     className="block rounded-xl border border-border bg-card p-4 hover:bg-muted"
                   >
                     <p className="whitespace-pre-wrap break-words text-foreground">
