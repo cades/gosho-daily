@@ -10,7 +10,7 @@ import { runTick } from "~/schedule/tick";
 
 import type { NotificationEvent } from "~/gosho-db";
 
-// The Cron Trigger in worker.ts calls this every minute with the cron secret,
+// The Cron Trigger in worker.ts calls this every ten minutes with the cron secret,
 // which is derived from GOSHO_KEY and never leaves the Worker.
 export async function POST(request: Request) {
   const { cronSecret, actionSecret } = getServerEnv();

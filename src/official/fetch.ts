@@ -2,6 +2,7 @@ import { type PrismaClient } from "~/gosho-db";
 import { generateBadgeFile, importBadges } from "~/gosho-db/badges";
 
 import { writtenFrom } from "./era";
+import { FETCH_STATE_KEY, type FetchState } from "./fetchState";
 import { pageParagraphs } from "./paragraphs";
 import {
   type GoshoPage,
@@ -19,8 +20,6 @@ import {
  * stopped, so a run cut short simply goes on next minute.
  */
 
-const STATE_KEY = "officialFetch";
-
 export const FETCH_DEFAULTS = {
   /** Free Workers get little CPU per run; parsing a page costs about 1 ms. */
   pagesPerRun: 5,
@@ -29,10 +28,6 @@ export const FETCH_DEFAULTS = {
   /** After a failed request, wait this long before trying again. */
   retryAfterMs: 10 * 60_000,
 };
-
-export type FetchState =
-  | { status: "running"; next: GoshoPageId; pagesDone: number; retryAt?: number }
-  | { status: "done"; pagesDone: number; finishedAt: string };
 
 export type FetchText = (url: string) => Promise<string>;
 
@@ -51,7 +46,7 @@ const START: FetchState = {
 export async function readFetchState(
   client: Pick<PrismaClient, "setting">,
 ): Promise<FetchState> {
-  const row = await client.setting.findUnique({ where: { key: STATE_KEY } });
+  const row = await client.setting.findUnique({ where: { key: FETCH_STATE_KEY } });
   return row ? (JSON.parse(row.value) as FetchState) : START;
 }
 
@@ -61,8 +56,8 @@ async function saveFetchState(
 ): Promise<void> {
   const value = JSON.stringify(state);
   await client.setting.upsert({
-    where: { key: STATE_KEY },
-    create: { key: STATE_KEY, value },
+    where: { key: FETCH_STATE_KEY },
+    create: { key: FETCH_STATE_KEY, value },
     update: { value },
   });
 }
