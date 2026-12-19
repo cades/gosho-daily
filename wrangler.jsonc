@@ -19,7 +19,16 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Every minute: send the day's reading and reminders when they are due.
-  "triggers": { "crons": ["* * * * *"] },
+  // Fetches the 御書 after the first sign-in. The name must be unique in a
+  // Cloudflare account, so change it when installing a second copy.
+  "workflows": [
+    {
+      "name": "gosho-daily-fetch-book",
+      "binding": "FETCH_BOOK",
+      "class_name": "FetchBookWorkflow"
+    }
+  ],
+  // Every ten minutes: send the day's reading and reminders when they are due.
+  "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": true }
 }

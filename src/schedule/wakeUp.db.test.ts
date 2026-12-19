@@ -1,15 +1,13 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { unstable_readConfig } from "wrangler";
 
-import { startTestDatabase, truncateAll } from "~/gosho-db/testing";
+import { startTestDatabase } from "~/gosho-db/testing";
 import type { TestDatabase } from "~/gosho-db/testing";
-import { FETCH_DEFAULTS, fetchStep } from "~/official/fetch";
-import { slotOn } from "~/time/taipei";
+import { startFetching } from "~/official/startFetching";
 
 import { SEND_MINUTE_STEP } from "./rules";
-import { cronPathsDue } from "./wakeUp";
-
-const FETCH = "/api/cron/fetch";
-const TICK = "/api/cron/tick";
+import { wakeUp } from "./wakeUp";
 
 let database: TestDatabase;
 beforeAll(async () => {
@@ -18,74 +16,46 @@ beforeAll(async () => {
 afterAll(async () => {
   await database.stop();
 });
-beforeEach(async () => {
-  await truncateAll(database.client);
-});
 
-const due = (at: Date) => cronPathsDue(database.d1, at);
+test("until the whole book is in, it starts the fetch and sends what is due", async () => {
+  const done: string[] = [];
+  const workflow = {
+    create: async () => void done.push("fetch"),
+  } as unknown as Workflow;
+  const wake = () =>
+    wakeUp({
+      startFetching: () => startFetching(database.d1, workflow),
+      sendDue: async () => void done.push("send"),
+    });
 
-async function finishFetching() {
+  await wake();
+  expect(done).toEqual(["fetch", "send"]);
+
   await database.client.setting.create({
-    data: {
-      key: "officialFetch",
-      value: JSON.stringify({
-        status: "done",
-        pagesDone: 2690,
-        finishedAt: "2026-12-19T10:48:26.714Z",
-      }),
-    },
+    data: { key: "officialFetch", value: JSON.stringify({ status: "done" }) },
   });
-}
-
-test("a new site fetches the 御書 every minute", async () => {
-  expect(await due(new Date("2026-12-19T08:01:00Z"))).toEqual([FETCH]);
-  expect(await due(new Date("2026-12-19T08:02:00Z"))).toEqual([FETCH]);
+  await wake();
+  expect(done).toEqual(["fetch", "send", "send"]);
 });
 
-test("once the whole book is in, most minutes have nothing to do", async () => {
-  await finishFetching();
-  expect(await due(new Date("2026-12-19T08:01:00Z"))).toEqual([]);
-  expect(await due(new Date("2026-12-19T08:59:00Z"))).toEqual([]);
-});
-
-test("after a failed request, fetching waits until it is time to try again", async () => {
-  const failedAt = new Date("2026-12-19T08:01:00Z");
-  await fetchStep(
-    database.client,
-    async () => {
-      throw new Error("HTTP 503");
+test("notices still go out when the fetch cannot be started", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  const sendDue = vi.fn(async () => {});
+  await wakeUp({
+    startFetching: async () => {
+      throw new Error("rate limited");
     },
-    failedAt,
-  );
-  expect(await due(new Date("2026-12-19T08:02:00Z"))).toEqual([]);
-  expect(
-    await due(new Date(failedAt.getTime() + FETCH_DEFAULTS.retryAfterMs)),
-  ).toEqual([FETCH]);
+    sendDue,
+  });
+  expect(sendDue).toHaveBeenCalledOnce();
+  expect(logged).toHaveBeenCalled();
+  logged.mockRestore();
 });
 
-test("every send time the owner can choose is looked at on time", async () => {
-  await finishFetching();
-  for (let minute = 0; minute < 24 * 60; minute += SEND_MINUTE_STEP)
-    expect(await due(slotOn("2026-12-20", minute))).toEqual([TICK]);
-});
-
-test("notices that failed get another try every ten minutes", async () => {
-  await finishFetching();
-  const hour = Array.from(
-    { length: 60 },
-    (_, minute) => new Date(Date.UTC(2026, 11, 19, 8, minute)),
-  );
-  const ticks = [];
-  for (const at of hour)
-    if ((await due(at)).includes(TICK)) ticks.push(at.getUTCMinutes());
-  expect(ticks).toEqual([0, 10, 20, 30, 40, 50]);
-});
-
-test("a run that starts a few seconds late still belongs to its minute", async () => {
-  await finishFetching();
-  expect(await due(new Date("2026-12-19T08:30:09.500Z"))).toEqual([TICK]);
-});
-
-test("fetching and sending can fall in the same minute", async () => {
-  expect(await due(new Date("2026-12-19T08:10:00Z"))).toEqual([FETCH, TICK]);
+test("the Cron Trigger fires at every send time the owner can choose", () => {
+  const { triggers } = unstable_readConfig({
+    config: fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)),
+  });
+  const everyMinutes = Number(triggers.crons?.join().match(/^\*\/(\d+) \* \* \* \*$/)?.[1]);
+  expect(SEND_MINUTE_STEP % everyMinutes).toBe(0);
 });

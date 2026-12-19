@@ -24,7 +24,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily)
 
-部署好之後，Worker 每分鐘從官網抓幾頁，全部抓完大約要半天。已經抓到的篇馬上就能讀。
+第一次登入之後，Worker 開始從官網抓御書，每分鐘約 20 頁，全部抓完大約要 2 個半小時。已經抓到的篇馬上就能讀。
 
 ## 內容從哪裡來
 

@@ -15,13 +15,16 @@ import {
 
 /**
  * Fetches the 御書 from cht.sgilibrary.org into the owner's own D1, a few
- * pages each minute from the Cron Trigger, so that the text never ships in
- * this repository. It walks the book page by page and remembers where it
- * stopped, so a run cut short simply goes on next minute.
+ * pages a step, so that the text never ships in this repository. It walks the
+ * book page by page and remembers where it stopped, so a step cut short
+ * simply goes on from there.
  */
 
 export const FETCH_DEFAULTS = {
-  /** Free Workers get little CPU per run; parsing a page costs about 1 ms. */
+  /**
+   * Few enough for a free Worker's CPU in one run, and enough to keep the
+   * whole book within the 1,024 steps a free Workflow may take.
+   */
   pagesPerRun: 5,
   /** Be polite to the site: at most one request a second. */
   delayMs: 1_000,
