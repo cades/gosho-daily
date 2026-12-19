@@ -5,10 +5,10 @@ import { noChannelsHint, notReceivingLine, sendTimeLabel } from "./copy";
 describe("noChannelsHint", () => {
   test.each([
     [
-      "Telegram not set up on this site",
+      "nothing set up on this site",
       false,
       null,
-      "這個網站還沒設定 Telegram。照安裝說明的第 5 步做完，就能在這裡連結。",
+      "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 Email 收」那段接 Email，就能在這裡打開。",
     ],
     ["not linked", true, null, "連結下面的 Telegram，就會收到御書。"],
     [
@@ -25,6 +25,31 @@ describe("noChannelsHint", () => {
     ],
   ])("%s", (_, configured, telegram, expected) => {
     expect(noChannelsHint(telegram, configured)).toBe(expected);
+  });
+});
+
+describe("noChannelsHint with email set up", () => {
+  const off = { disabledReason: null };
+  test.each([
+    ["only email set up", false, null, null, "在下面填你的 Email，就會收到御書。"],
+    [
+      "both set up, neither added",
+      true,
+      null,
+      null,
+      "連結下面的 Telegram，或填你的 Email，就會收到御書。",
+    ],
+    [
+      "address not confirmed yet",
+      true,
+      null,
+      { disabledReason: "UNVERIFIED" },
+      "按確認信裡的連結，就會開始用 Email 收到御書。",
+    ],
+    ["email turned off", false, null, off, "打開下面的 Email 通知，就會收到御書。"],
+    ["Telegram turned off comes first", true, off, off, "打開下面的 Telegram 通知，就會收到御書。"],
+  ])("%s", (_, telegramConfigured, telegram, email, expected) => {
+    expect(noChannelsHint(telegram, telegramConfigured, email, true)).toBe(expected);
   });
 });
 

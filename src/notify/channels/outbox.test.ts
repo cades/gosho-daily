@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 
 import { ctx, emailLinks, links } from "../testing";
-import { createOutboxChannel } from "./outbox";
+import { createOutboxChannel, createOutboxMailSender } from "./outbox";
 
 test("writes the message text and one line per button", async () => {
   const dir = await mkdtemp(join(tmpdir(), "outbox-"));
@@ -47,4 +47,24 @@ test("writes email as an HTML page with the subject and headers on top", async (
     `List-Unsubscribe: <${emailLinks.stopEmailOneClick}>`,
   );
   expect(content).toContain(`href="${links.read}"`);
+});
+
+test("other mail is written the same way, marked MAIL", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "outbox-"));
+  const sender = createOutboxMailSender(dir);
+
+  const result = await sender.send({
+    to: "me@example.org",
+    subject: "確認用這個信箱收御書",
+    html: "<p>確認</p>",
+    text: "確認",
+    headers: [],
+  });
+
+  if (!result.ok) throw new Error("unreachable");
+  expect(result.providerMessageId).toMatch(/-MAIL\.html$/);
+  const content = await readFile(join(dir, result.providerMessageId), "utf8");
+  expect(content).toBe(
+    "<!--\nTo: me@example.org\nSubject: 確認用這個信箱收御書\n-->\n<p>確認</p>",
+  );
 });

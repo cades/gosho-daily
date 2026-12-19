@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseServerEnv } from "~/env";
+import { RESEND_TEST_SENDER, parseServerEnv } from "~/env";
 
 const KEY = "correct horse battery";
 const vars = (raw: Record<string, string>) => raw as NodeJS.ProcessEnv;
@@ -11,6 +11,7 @@ describe("parseServerEnv", () => {
     expect(env.loginKeyProblem).toBeNull();
     expect(env.cronSecret).toBeNull();
     expect(env.telegram).toBeNull();
+    expect(env.email).toBeNull();
   });
 
   test("a key that is too short is refused and named", () => {
@@ -82,5 +83,25 @@ describe("parseServerEnv", () => {
       ownerEmail: "me@example.com",
     });
     expect(parseServerEnv(vars({ ACCESS_AUD: "aud" })).accessProblem).toBe("incomplete");
+  });
+
+  test("email turns on with a Resend key and uses the test sender by default", () => {
+    const env = parseServerEnv(vars({ RESEND_API_KEY: " re_123 " }));
+    expect(env.email).toEqual({
+      provider: "resend",
+      apiKey: "re_123",
+      from: RESEND_TEST_SENDER,
+      usingTestSender: true,
+    });
+  });
+
+  test("EMAIL_FROM replaces the test sender", () => {
+    const env = parseServerEnv(vars({
+      RESEND_API_KEY: "re_123",
+      EMAIL_FROM: "御書 <gosho@mail.example.org>",
+    }));
+    expect(env.email?.from).toBe("御書 <gosho@mail.example.org>");
+    expect(env.email?.usingTestSender).toBe(false);
+    expect(parseServerEnv(vars({ EMAIL_FROM: "x@example.org" })).email).toBeNull();
   });
 });

@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import type { ChannelType } from "~/gosho-db";
 
+import type { MailSender, OutgoingMail } from "../mail";
 import { renderEmail } from "../templates/email";
 import { renderTelegram } from "../templates/telegram";
 import type { Channel, MessageContext } from "../types";
@@ -38,14 +39,17 @@ function telegramText(message: MessageContext): string {
   return [text, ...buttonLines].join("\n");
 }
 
-function emailPage(address: string, message: MessageContext): string {
-  const { subject, html, headers } = renderEmail(message);
+function mailPage({ to, subject, html, headers }: OutgoingMail): string {
   const envelope = [
-    `To: ${address}`,
+    `To: ${to}`,
     `Subject: ${subject}`,
     ...headers.map(({ name, value }) => `${name}: ${value}`),
   ];
   return `<!--\n${envelope.join("\n")}\n-->\n${html}`;
+}
+
+function emailPage(address: string, message: MessageContext): string {
+  return mailPage({ to: address, ...renderEmail(message) });
 }
 
 export function createOutboxChannel(type: ChannelType, dir: string): Channel {
@@ -59,6 +63,22 @@ export function createOutboxChannel(type: ChannelType, dir: string): Channel {
         `${new Date().toISOString()}-${type}`,
         email ? "html" : "txt",
         email ? emailPage(address, message) : telegramText(message),
+      );
+      return { ok: true, providerMessageId: name };
+    },
+  };
+}
+
+/** Mail that isn't a reading, such as the address check, for `pnpm dev`. */
+export function createOutboxMailSender(dir: string): MailSender {
+  return {
+    async send(mail) {
+      await mkdir(/* turbopackIgnore: true */ dir, { recursive: true });
+      const name = await writeUnique(
+        dir,
+        `${new Date().toISOString()}-MAIL`,
+        "html",
+        mailPage(mail),
       );
       return { ok: true, providerMessageId: name };
     },

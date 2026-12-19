@@ -12,6 +12,34 @@ const telegramSchema = z.object({
   TELEGRAM_BOT_USERNAME: nonEmpty.transform((name) => name.replace(/^@/, "")),
 });
 
+/** Resend's shared test sender: it only delivers to the Resend account's own address. */
+export const RESEND_TEST_SENDER = "御書每日研讀 <onboarding@resend.dev>";
+
+const emailSchema = z.object({
+  RESEND_API_KEY: nonEmpty,
+  EMAIL_FROM: z.string().trim().optional(),
+});
+
+export type EmailConfig = {
+  provider: "resend";
+  apiKey: string;
+  from: string;
+  /** True while mail goes out from Resend's test sender, not your own domain. */
+  usingTestSender: boolean;
+};
+
+function parseEmail(raw: NodeJS.ProcessEnv): EmailConfig | null {
+  const parsed = emailSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const from = parsed.data.EMAIL_FROM || RESEND_TEST_SENDER;
+  return {
+    provider: "resend",
+    apiKey: parsed.data.RESEND_API_KEY.trim(),
+    from,
+    usingTestSender: from === RESEND_TEST_SENDER,
+  };
+}
+
 export type ServerEnv = {
   /** The owner's sign-in key, or null while GOSHO_KEY is not set. */
   loginKey: string | null;
@@ -28,6 +56,8 @@ export type ServerEnv = {
     botUsername: string;
     webhookSecret: string;
   } | null;
+  /** Email delivery, when a mail service is set up (RESEND_API_KEY). */
+  email: EmailConfig | null;
   /** Cloudflare Access on the sign-in path, when all three settings are set. */
   access: AccessConfig | null;
   accessProblem: "incomplete" | null;
@@ -61,6 +91,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
             webhookSecret: deriveSecret(loginKey, "telegram-webhook"),
           }
         : null,
+    email: parseEmail(raw),
     ...parseAccessSettings(raw),
     dev: {
       login: !isProduction && raw.GOSHO_DEV_LOGIN === "1",

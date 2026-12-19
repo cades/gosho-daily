@@ -388,9 +388,26 @@ async function addEmail(enabled: boolean) {
   });
 }
 
-test("an email-only member has no offered channel", async () => {
+test("an email-only member is receiving", async () => {
   await completeOnboarding(client, "m1", input, now);
   await addEmail(true);
+  expect(await notificationState(client, "m1", now)).toEqual({
+    receiving: true,
+    reason: null,
+  });
+});
+
+test("an address waiting for its link is not receiving", async () => {
+  await completeOnboarding(client, "m1", input, now);
+  await client.contactChannel.create({
+    data: {
+      memberId: "m1",
+      type: "EMAIL",
+      address: "m1@example.com",
+      enabled: false,
+      disabledReason: "UNVERIFIED",
+    },
+  });
   expect(await notificationState(client, "m1", now)).toEqual({
     receiving: false,
     reason: "no-channels",
@@ -471,11 +488,11 @@ test("going from no offered channel to one restarts the timers", async () => {
   ).toEqual(later);
 });
 
-test("turning email on does not restart timers, because email is not offered", async () => {
+test("turning email on as the first channel restarts timers", async () => {
   await completeOnboarding(client, "m1", input, now);
   await addEmail(false);
   await setChannelEnabled(client, "m1", "EMAIL", true, later);
-  expect((await subscriber()).readyAt).toEqual(now);
+  expect((await subscriber()).readyAt).toEqual(later);
 });
 
 test("enabling a second channel does not restart timers", async () => {
@@ -483,4 +500,22 @@ test("enabling a second channel does not restart timers", async () => {
   await linkTelegram();
   await setChannelEnabled(client, "m1", "TELEGRAM", true, later);
   expect((await subscriber()).readyAt).toEqual(now);
+});
+
+test("finishing onboarding with email ticked leaves an unconfirmed address off", async () => {
+  await client.contactChannel.create({
+    data: {
+      memberId: "m1",
+      type: "EMAIL",
+      address: "m1@example.com",
+      enabled: false,
+      disabledReason: "UNVERIFIED",
+    },
+  });
+  await completeOnboarding(client, "m1", input, now, { email: true });
+  expect(
+    await client.contactChannel.findUnique({
+      where: { memberId_type: { memberId: "m1", type: "EMAIL" } },
+    }),
+  ).toMatchObject({ enabled: false, disabledReason: "UNVERIFIED" });
 });

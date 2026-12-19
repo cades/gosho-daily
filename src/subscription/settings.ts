@@ -92,7 +92,12 @@ export async function completeOnboarding(
   });
   if (count > 0 && channels.email)
     await client.contactChannel.updateMany({
-      where: { memberId, type: "EMAIL" },
+      // An address nobody has confirmed yet stays off until its link is used.
+      where: {
+        memberId,
+        type: "EMAIL",
+        OR: [{ disabledReason: null }, { disabledReason: { not: "UNVERIFIED" } }],
+      },
       data: { enabled: true, disabledReason: null },
     });
 }

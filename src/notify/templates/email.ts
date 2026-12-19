@@ -118,25 +118,32 @@ function contentOf(message: MessageContext): Content {
   return newReadingContent(message);
 }
 
-function renderText(content: Content, message: MessageContext): string {
-  const { emailLinks } = message;
+function renderText(content: Content, footer: string[]): string {
   return [
     ...content.blocks.map((block) => block.map((line) => line.text).join("\n")),
     `${content.button.label}：${content.button.url}`,
-    [
-      "—",
-      `${STOP_EMAIL_LABEL}：${emailLinks.stopEmail}`,
-      `${SETTINGS_LABEL}：${emailLinks.settings}`,
-    ].join("\n"),
+    ["—", ...footer].join("\n"),
   ].join("\n\n");
+}
+
+function readingFooterText({ emailLinks }: MessageContext): string[] {
+  return [
+    `${STOP_EMAIL_LABEL}：${emailLinks.stopEmail}`,
+    `${SETTINGS_LABEL}：${emailLinks.settings}`,
+  ];
 }
 
 function link(url: string, label: string, style: string): string {
   return `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
 }
 
-function renderHtml(content: Content, message: MessageContext): string {
-  const { emailLinks } = message;
+const footerLinkStyle = `color:${colors.muted};text-decoration:underline;`;
+
+function readingFooterHtml({ emailLinks }: MessageContext): string {
+  return `${link(emailLinks.stopEmail, STOP_EMAIL_LABEL, footerLinkStyle)}・${link(emailLinks.settings, SETTINGS_LABEL, footerLinkStyle)}`;
+}
+
+function renderHtml(content: Content, footerHtml: string): string {
   const blocks = content.blocks
     .map((block) => {
       const lines = block
@@ -153,7 +160,6 @@ function renderHtml(content: Content, message: MessageContext): string {
     content.button.label,
     `display:inline-block;padding:12px 32px;font-size:16px;font-weight:bold;color:${colors.onAccent};text-decoration:none;border-radius:8px;`,
   );
-  const footerLink = `color:${colors.muted};text-decoration:underline;`;
   return `<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -175,7 +181,7 @@ ${blocks}
 </td></tr>
 </table>
 <p style="max-width:480px;margin:16px auto 0;font-size:12px;line-height:1.6;color:${colors.muted};">
-御書每日研讀｜${link(emailLinks.stopEmail, STOP_EMAIL_LABEL, footerLink)}・${link(emailLinks.settings, SETTINGS_LABEL, footerLink)}
+御書每日研讀｜${footerHtml}
 </p>
 </td></tr>
 </table>
@@ -187,8 +193,8 @@ export function renderEmail(message: MessageContext): RenderedEmail {
   const content = contentOf(message);
   return {
     subject: content.subject,
-    html: renderHtml(content, message),
-    text: renderText(content, message),
+    html: renderHtml(content, readingFooterHtml(message)),
+    text: renderText(content, readingFooterText(message)),
     headers: [
       {
         name: "List-Unsubscribe",
@@ -196,5 +202,32 @@ export function renderEmail(message: MessageContext): RenderedEmail {
       },
       { name: "List-Unsubscribe-Post", value: "List-Unsubscribe=One-Click" },
     ],
+  };
+}
+
+const VERIFY_SUBJECT = "確認用這個信箱收御書";
+const VERIFY_BUTTON = "確認這個信箱";
+const VERIFY_IGNORE = "不是你自己要設定的話，不用理這封信。";
+
+/** The one mail sent to check an address before readings go to it. */
+export function renderVerificationEmail(confirmUrl: string): RenderedEmail {
+  const content: Content = {
+    subject: VERIFY_SUBJECT,
+    blocks: [
+      [{ tone: "title", text: VERIFY_SUBJECT }],
+      [
+        {
+          tone: "body",
+          text: "按下面的按鈕確認之後，御書就會照你選的時間寄到這個信箱。連結 24 小時內有效。",
+        },
+      ],
+    ],
+    button: { label: VERIFY_BUTTON, url: confirmUrl },
+  };
+  return {
+    subject: content.subject,
+    html: renderHtml(content, escapeHtml(VERIFY_IGNORE)),
+    text: renderText(content, [VERIFY_IGNORE]),
+    headers: [],
   };
 }

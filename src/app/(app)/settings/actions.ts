@@ -7,6 +7,16 @@ import { removePasskey } from "~/auth/passkeys";
 import { requireMember } from "~/auth/requireMember";
 import { db } from "~/db";
 import { getServerEnv } from "~/env";
+import { renderVerificationEmail } from "~/notify/templates/email";
+import { mailSender } from "~/notify/channels/registry";
+import { requestOrigin } from "~/origin";
+import {
+  UNVERIFIED,
+  normalizeAddress,
+  removeEmail,
+  startEmailVerification,
+  verifyEmailHref,
+} from "~/subscription/email";
 import { parseScheduleForm } from "~/subscription/scheduleForm";
 import {
   InvalidRouteError,
@@ -83,6 +93,61 @@ export async function toggleTelegramAction(formData: FormData) {
 export async function unlinkTelegramAction() {
   const { memberId } = await requireMember(NOTIFICATIONS);
   await unlinkTelegram(db(), memberId);
+  refreshNotificationPages();
+}
+
+async function sendVerification(
+  memberId: string,
+  address: string,
+): Promise<never> {
+  const sender = mailSender();
+  if (!sender) redirect(NOTIFICATIONS);
+  const started = await startEmailVerification(db(), memberId, address, new Date());
+  refreshNotificationPages();
+  if (started.status === "taken") redirect(`${NOTIFICATIONS}?email=taken`);
+  const confirmUrl = `${await requestOrigin()}${verifyEmailHref(started.token)}`;
+  const result = await sender.send({
+    to: address,
+    ...renderVerificationEmail(confirmUrl),
+  });
+  if (result.ok) redirect(`${NOTIFICATIONS}?email=sent`);
+  console.error(`email verification not sent: ${result.reason}`);
+  const testSender = getServerEnv().email?.usingTestSender ?? false;
+  redirect(
+    `${NOTIFICATIONS}?email=${testSender && result.permanent ? "test-sender" : "failed"}`,
+  );
+}
+
+export async function addEmailAction(formData: FormData) {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  const address = normalizeAddress(formData.get("address"));
+  if (!address) redirect(`${NOTIFICATIONS}?email=invalid`);
+  await sendVerification(memberId, address);
+}
+
+export async function resendEmailVerificationAction() {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  const channel = await db().contactChannel.findUnique({
+    where: { memberId_type: { memberId, type: "EMAIL" } },
+  });
+  if (!channel) redirect(NOTIFICATIONS);
+  await sendVerification(memberId, channel.address);
+}
+
+export async function toggleEmailAction(formData: FormData) {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  const enabled = formData.get("enabled") === "1";
+  const channel = await db().contactChannel.findUnique({
+    where: { memberId_type: { memberId, type: "EMAIL" } },
+  });
+  if (channel && channel.disabledReason !== UNVERIFIED)
+    await setChannelEnabled(db(), memberId, "EMAIL", enabled, new Date());
+  refreshNotificationPages();
+}
+
+export async function removeEmailAction() {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  await removeEmail(db(), memberId);
   refreshNotificationPages();
 }
 
