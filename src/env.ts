@@ -1,9 +1,9 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { parseAccessSettings, type AccessConfig } from "./auth/access";
 import { MIN_KEY_LENGTH, deriveSecret } from "./auth/keys";
+import { hostVars } from "./platform";
 
 const nonEmpty = z.string().min(1);
 
@@ -69,24 +69,9 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
   };
 }
 
-/** The Worker's variables and secrets (also from .dev.vars under `pnpm dev`). */
-function workerVars(): Record<string, string> {
-  try {
-    const env = getCloudflareContext().env as unknown as Record<string, unknown>;
-    return Object.fromEntries(
-      Object.entries(env).filter(
-        (entry): entry is [string, string] => typeof entry[1] === "string",
-      ),
-    );
-  } catch {
-    // Outside a request, as in tests and scripts.
-    return {};
-  }
-}
-
 let cached: ServerEnv | undefined;
 
 export function getServerEnv(): ServerEnv {
-  cached ??= parseServerEnv({ ...process.env, ...workerVars() });
+  cached ??= parseServerEnv({ ...process.env, ...hostVars() });
   return cached;
 }

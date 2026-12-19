@@ -1,9 +1,9 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
 
 import { db } from "~/db";
 import type { ServerEnv } from "~/env";
 import { rememberOrigin } from "~/origin";
+import { runInBackground } from "~/platform";
 import { setUpTelegramBot } from "~/telegram/setup";
 
 import { sessionCookie } from "./session";
@@ -17,7 +17,7 @@ export async function afterSignIn(env: ServerEnv, origin: string): Promise<void>
       webhookSecret: env.telegram.webhookSecret,
       origin,
     }).catch(() => false);
-    getCloudflareContext().ctx.waitUntil(setup);
+    runInBackground(setup);
   }
 }
 
