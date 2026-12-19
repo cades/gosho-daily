@@ -119,3 +119,38 @@ export function listNotes(
     select: noteSelect,
   });
 }
+
+/** The member's notes under their gosho, in the order of the book. */
+export async function loadNotesByGosho(
+  client: PrismaClient,
+  memberId: string,
+) {
+  const withNotes = { notes: { some: { memberId, deletedAt: null } } };
+  const [notes, readings, goshos] = await Promise.all([
+    client.note.findMany({
+      where: { memberId, deletedAt: null },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        readingId: true,
+        paragraphId: true,
+        body: true,
+        createdAt: true,
+      },
+    }),
+    client.reading.findMany({
+      where: withNotes,
+      select: { id: true, goshoId: true },
+    }),
+    client.gosho.findMany({
+      where: { readings: { some: withNotes } },
+      orderBy: [{ volume: "asc" }, { firstPage: "asc" }, { id: "asc" }],
+      select: { id: true, title: true },
+    }),
+  ]);
+  const goshoIdOf = new Map(readings.map(({ id, goshoId }) => [id, goshoId]));
+  return goshos.map((gosho) => ({
+    gosho,
+    notes: notes.filter(({ readingId }) => goshoIdOf.get(readingId) === gosho.id),
+  }));
+}

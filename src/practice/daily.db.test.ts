@@ -7,6 +7,7 @@ import {
   test,
 } from "vitest";
 
+import { loadMemberRecords } from "~/badges/facts";
 import type { PrismaClient } from "~/gosho-db";
 import { importBadges } from "~/gosho-db/badges";
 import { importContent, sampleContent } from "~/gosho-db/content";
@@ -16,8 +17,8 @@ import type { TestDatabase } from "~/gosho-db/testing";
 import {
   StaleDayError,
   listGoals,
-  loadMonthSummary,
   loadToday,
+  monthSummary,
   saveGoal,
   setGongyo,
 } from "./daily";
@@ -152,7 +153,7 @@ test("summarises only what was done this month", async () => {
   await complete("902@9-3-1", "2026-11-30T15:59:59Z");
   await complete("901@9-1-1", "2026-11-30T16:00:00Z", "m2");
 
-  expect(await loadMonthSummary(client, "m1", now)).toEqual({
+  expect(monthSummary(await loadMemberRecords(client, "m1"), now)).toEqual({
     gongyoDays: 2,
     goals: 1,
     readings: 3,

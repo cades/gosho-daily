@@ -6,7 +6,12 @@ import {
   SEND_MINUTE_STEP,
 } from "~/schedule/rules";
 
-import { type ChannelType, type PrismaClient, inSequence } from "~/gosho-db";
+import {
+  type ChannelType,
+  type PrismaClient,
+  type Subscriber,
+  inSequence,
+} from "~/gosho-db";
 
 import { hasEnabledOfferedChannel } from "./channels";
 import { type SubscriberHold, subscriberHold } from "./receiving";
@@ -192,18 +197,28 @@ export type NotificationState =
   | { receiving: true; reason: null }
   | { receiving: false; reason: SubscriberHold | "no-channels" };
 
+export function notificationStateOf(
+  subscriber: Pick<Subscriber, "status" | "onboardedAt">,
+  hasChannel: boolean,
+  now: Date,
+): NotificationState {
+  const hold = subscriberHold(subscriber, now);
+  if (hold) return { receiving: false, reason: hold };
+  if (!hasChannel) return { receiving: false, reason: "no-channels" };
+  return { receiving: true, reason: null };
+}
+
 export async function notificationState(
   client: Client,
   memberId: string,
   now: Date,
 ): Promise<NotificationState> {
-  const subscriber = await client.subscriber.findUniqueOrThrow({
-    where: { memberId },
-    select: { status: true, onboardedAt: true, lastVerifiedAt: true },
-  });
-  const hold = subscriberHold(subscriber, now);
-  if (hold) return { receiving: false, reason: hold };
-  if (!(await hasEnabledOfferedChannel(client, memberId)))
-    return { receiving: false, reason: "no-channels" };
-  return { receiving: true, reason: null };
+  const [subscriber, hasChannel] = await Promise.all([
+    client.subscriber.findUniqueOrThrow({
+      where: { memberId },
+      select: { status: true, onboardedAt: true },
+    }),
+    hasEnabledOfferedChannel(client, memberId),
+  ]);
+  return notificationStateOf(subscriber, hasChannel, now);
 }
