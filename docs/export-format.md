@@ -1,6 +1,6 @@
 # 匯出檔格式（第 2 版）
 
-設定頁「匯出我的資料」下載的 JSON，和「從檔案匯入」收的是同一個格式。其他 app 也可以照這個格式輸出，讓使用者把自己的紀錄搬進 gosho-daily。
+「設定」→「匯出與匯入」的「匯出我的資料」下載的 JSON，和「從檔案匯入」收的是同一個格式。其他 app 也可以照這個格式輸出，讓使用者把自己的紀錄搬進 gosho-daily。
 
 - 正式定義：[`schemas/export.schema.json`](../schemas/export.schema.json)（JSON Schema，draft 2020-12）。程式裡的來源是 `src/export/format.ts`，改了之後用 `pnpm content export-schema > schemas/export.schema.json` 重新產生，測試會檢查兩者一致。
 - 目前的版本：`version: 2`。匯入也收第 1 版（沒有 `location`）。

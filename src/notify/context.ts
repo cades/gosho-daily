@@ -42,7 +42,7 @@ async function emailLinksFor(
   );
   const stopEmail = `${appOrigin}/a/${token}`;
   return {
-    settings: `${appOrigin}/settings`,
+    settings: `${appOrigin}/settings/notifications`,
     stopEmail,
     stopEmailOneClick: `${stopEmail}/one-click`,
   };

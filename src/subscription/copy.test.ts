@@ -5,22 +5,26 @@ import { noChannelsHint, notReceivingLine, sendTimeLabel } from "./copy";
 describe("noChannelsHint", () => {
   test.each([
     [
-      "no Telegram",
+      "Telegram not set up on this site",
+      false,
       null,
-      "打開下面的 Email 通知，或連結 Telegram，就會收到御書。",
+      "這個網站還沒設定 Telegram。照安裝說明的第 5 步做完，就能在這裡連結。",
     ],
+    ["not linked", true, null, "連結下面的 Telegram，就會收到御書。"],
     [
-      "Telegram turned off",
+      "turned off",
+      true,
       { disabledReason: null },
-      "打開下面的 Email 或 Telegram 通知，就會收到御書。",
+      "打開下面的 Telegram 通知，就會收到御書。",
     ],
     [
       "the bot blocked",
+      true,
       { disabledReason: "BLOCKED" },
-      "打開下面的 Email 通知，或重新連結 Telegram，就會收到御書。",
+      "重新連結下面的 Telegram，就會收到御書。",
     ],
-  ])("%s", (_, telegram, expected) => {
-    expect(noChannelsHint(telegram)).toBe(expected);
+  ])("%s", (_, configured, telegram, expected) => {
+    expect(noChannelsHint(telegram, configured)).toBe(expected);
   });
 });
 

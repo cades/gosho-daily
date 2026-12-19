@@ -20,7 +20,7 @@ export function RouteChallengeCard({
         <h2 className="text-sm text-muted-foreground">我正在挑戰</h2>
         {!nextRoute && (
           <Link
-            href="/settings"
+            href="/settings/challenge"
             className="shrink-0 text-sm text-muted-foreground hover:text-foreground"
           >
             換路線 ›
