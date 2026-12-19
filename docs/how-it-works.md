@@ -30,7 +30,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
 
 有三種方式，都只讓擁有者一個人進來，通過之後 app 給一個 30 天的登入狀態（用鑰匙算出來的簽章）：
 
-- **email 驗證碼（Cloudflare Access，選用）**：Access 只擋 `/api/sign-in/access` 這個路徑。通過的請求會帶 Access 簽的 JWT（`Cf-Access-Jwt-Assertion`），app 用你 team 的公鑰驗簽，檢查 AUD 和簽發者，email 要等於 `OWNER_EMAIL`。其他路徑不經過 Access，所以 webhook、排程、Telegram 都不用放行規則。
+- **passkey 或 email 驗證碼（Cloudflare Access，選用）**：Access 只擋 `/api/sign-in/access` 這個路徑。通過的請求會帶 Access 簽的 JWT（`Cf-Access-Jwt-Assertion`），app 用你 team 的公鑰驗簽，檢查 AUD 和簽發者，email 要等於 `OWNER_EMAIL`。其他路徑不經過 Access，所以 webhook、排程、Telegram 都不用放行規則。
 - **Telegram**：從 Telegram 打開時，app 驗證 Telegram 用 bot token 簽的身分資料（24 小時內有效），而且那個 Telegram 帳號要是你連結過的。連結 Telegram 本身要先登入，所以只有你能連結。
 - **鑰匙**：在登入頁輸入 `GOSHO_KEY`。設了 Access 之後，打開 `/login?method=key` 才會看到。
 

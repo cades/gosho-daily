@@ -66,7 +66,7 @@ export default async function LoginPage({
       {access && (
         <div className="mb-8 space-y-3">
           <a href={accessSignIn(returnTo)} className={`${primaryButtonClass} block w-full text-center`}>
-            用 email 驗證碼登入
+            用 passkey 或 email 登入
           </a>
           <p className="text-center text-sm text-muted-foreground">或用鑰匙登入</p>
         </div>
