@@ -1,17 +1,41 @@
 import { fileURLToPath } from "node:url";
-import { expect, test, vi } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { unstable_readConfig } from "wrangler";
+
+import { startTestDatabase } from "~/gosho-db/testing";
+import type { TestDatabase } from "~/gosho-db/testing";
+import { startFetching } from "~/official/startFetching";
 
 import { SEND_MINUTE_STEP } from "./rules";
 import { wakeUp } from "./wakeUp";
 
-test("each time it sees to the fetch and sends what is due", async () => {
+let database: TestDatabase;
+beforeAll(async () => {
+  database = await startTestDatabase();
+});
+afterAll(async () => {
+  await database.stop();
+});
+
+test("until the whole book is in, it starts the fetch and sends what is due", async () => {
   const done: string[] = [];
-  await wakeUp({
-    startFetching: async () => void done.push("fetch"),
-    sendDue: async () => void done.push("send"),
-  });
+  const workflow = {
+    create: async () => void done.push("fetch"),
+  } as unknown as Workflow;
+  const wake = () =>
+    wakeUp({
+      startFetching: () => startFetching(database.d1, workflow),
+      sendDue: async () => void done.push("send"),
+    });
+
+  await wake();
   expect(done).toEqual(["fetch", "send"]);
+
+  await database.client.setting.create({
+    data: { key: "officialFetch", value: JSON.stringify({ status: "done" }) },
+  });
+  await wake();
+  expect(done).toEqual(["fetch", "send", "send"]);
 });
 
 test("notices still go out when the fetch cannot be started", async () => {
