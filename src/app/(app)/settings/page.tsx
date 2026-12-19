@@ -147,7 +147,7 @@ export default async function SettingsPage({
       <section className={cardClass}>
         <h2 className={cardTitleClass}>從檔案匯入</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          把「匯出我的資料」下載的 JSON 檔放回來，或從另一個 gosho-daily、創價班共戰平台搬過來。匯入前會先告訴你有幾筆。
+          把「匯出我的資料」下載的 JSON 檔放回來，或從另一個 gosho-daily 搬過來。匯入前會先告訴你有幾筆。
         </p>
         <ImportForm />
       </section>
