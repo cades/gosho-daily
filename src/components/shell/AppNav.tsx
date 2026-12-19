@@ -54,6 +54,7 @@ export function AppNav() {
             <Link
               key={href}
               href={href}
+              prefetch={pathname !== href}
               aria-current={active === href ? "page" : undefined}
               className={`text-sm ${active === href ? "text-accent" : "text-foreground hover:text-accent"}`}
             >
@@ -80,6 +81,7 @@ export function AppNav() {
             <Link
               key={href}
               href={href}
+              prefetch={pathname !== href}
               aria-current={active === href ? "page" : undefined}
               className={`flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${active === href ? "text-accent" : "text-muted-foreground"}`}
             >

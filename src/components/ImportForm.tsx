@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { primaryButtonClass, secondaryButtonClass } from "~/components/styles";
@@ -46,6 +47,7 @@ function counts(summary: Summary): string {
 
 /** Imports a file downloaded from 匯出我的資料, here or in another gosho-daily. */
 export function ImportForm() {
+  const router = useRouter();
   const [state, setState] = useState<State>({ step: "pick" });
 
   async function check(file: File) {
@@ -64,6 +66,8 @@ export function ImportForm() {
       return;
     }
     const badges = await send("/api/import/badges", "{}");
+    // The other pages may already be loaded, from before the import.
+    router.refresh();
     setState({
       step: "done",
       summary: result.summary as Summary,
