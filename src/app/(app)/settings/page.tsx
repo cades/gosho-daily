@@ -21,6 +21,7 @@ function ItemGroup({ items }: { items: Item[] }) {
         <li key={href}>
           <Link
             href={href}
+            prefetch
             className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-muted"
           >
             <span className="min-w-0">
