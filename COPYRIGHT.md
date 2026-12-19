@@ -53,4 +53,4 @@ app 有一些區塊是給「另外整理過的內容」用的：每一篇的摘�
 
 ## 權利人如果有意見
 
-如果創價學會、SGI、台灣創價學會或相關權利人希望這個專案調整做法或下架，請在這個 repo [開 issue](https://github.com/cades/gosho-daily-public/issues)，我們會配合處理。
+如果創價學會、SGI、台灣創價學會或相關權利人希望這個專案調整做法或下架，請在這個 repo [開 issue](https://github.com/cades/gosho-daily/issues)，我們會配合處理。
