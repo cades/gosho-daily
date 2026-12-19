@@ -26,9 +26,11 @@ describe("parseServerEnv", () => {
     expect(a.sessionSecret).toBe(b.sessionSecret);
     expect(a.actionSecret).toBe(b.actionSecret);
     expect(a.cronSecret).toBe(b.cronSecret);
+    expect(a.passkeySecret).toMatch(/^[0-9a-f]{64}$/);
+    expect(a.passkeySecret).toBe(b.passkeySecret);
     expect(
-      new Set([a.sessionSecret, a.actionSecret, a.cronSecret]).size,
-    ).toBe(3);
+      new Set([a.sessionSecret, a.actionSecret, a.cronSecret, a.passkeySecret]).size,
+    ).toBe(4);
   });
 
   test("changing the key changes the secrets", () => {

@@ -19,6 +19,7 @@ export type ServerEnv = {
   loginKeyProblem: "too-short" | null;
   sessionSecret: string;
   actionSecret: string;
+  passkeySecret: string;
   cronSecret: string | null;
   /** APP_ORIGIN when set; otherwise the app learns its address at sign-in. */
   appOrigin: string | null;
@@ -49,6 +50,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
     loginKeyProblem: rawKey && !loginKey ? "too-short" : null,
     sessionSecret: loginKey ? deriveSecret(loginKey, "session") : fallback(),
     actionSecret: loginKey ? deriveSecret(loginKey, "action") : fallback(),
+    passkeySecret: loginKey ? deriveSecret(loginKey, "passkey") : fallback(),
     cronSecret: loginKey ? deriveSecret(loginKey, "cron") : null,
     appOrigin: origin.success ? origin.data.replace(/\/$/, "") : null,
     telegram:
