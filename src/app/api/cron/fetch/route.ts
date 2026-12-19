@@ -12,8 +12,8 @@ async function fetchText(url: string): Promise<string> {
   return response.text();
 }
 
-// The Cron Trigger in worker.ts calls this every minute, next to the tick,
-// until the whole book has been fetched into this site's own database.
+// The Cron Trigger in worker.ts calls this every minute until the whole book
+// has been fetched into this site's own database.
 export async function POST(request: Request) {
   const { cronSecret } = getServerEnv();
   if (

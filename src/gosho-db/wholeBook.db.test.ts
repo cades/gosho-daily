@@ -145,7 +145,7 @@ test("badge facts take few queries however many readings there are", async () =>
   expect(queries.length).toBeLessThanOrEqual(8);
 });
 
-// The tick runs every minute, and the free plan counts the rows it reads.
+// The tick runs all day long, and the free plan counts the rows it reads.
 test("a tick with nobody due does not read the routes", async () => {
   const { client, queries } = recordingClient();
   const dispatch = async () => ({ sent: 0, failed: 0, skipped: 0 });
