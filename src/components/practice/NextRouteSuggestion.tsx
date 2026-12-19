@@ -37,7 +37,7 @@ export function NextRouteSuggestion({
                 接受挑戰
               </button>
             </form>
-            <Link href="/settings" className={secondaryButtonClass}>
+            <Link href="/settings/challenge" className={secondaryButtonClass}>
               換一條路線
             </Link>
           </div>

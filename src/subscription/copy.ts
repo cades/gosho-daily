@@ -56,10 +56,12 @@ export function notReceivingLine(
 
 export function noChannelsHint(
   telegram: { disabledReason: string | null } | null,
+  telegramConfigured: boolean,
 ): string {
-  if (!telegram)
-    return "打開下面的 Email 通知，或連結 Telegram，就會收到御書。";
+  if (!telegramConfigured)
+    return "這個網站還沒設定 Telegram。照安裝說明的第 5 步做完，就能在這裡連結。";
+  if (!telegram) return "連結下面的 Telegram，就會收到御書。";
   if (telegram.disabledReason === "BLOCKED")
-    return "打開下面的 Email 通知，或重新連結 Telegram，就會收到御書。";
-  return "打開下面的 Email 或 Telegram 通知，就會收到御書。";
+    return "重新連結下面的 Telegram，就會收到御書。";
+  return "打開下面的 Telegram 通知，就會收到御書。";
 }

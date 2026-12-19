@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const settingsHref = telegramEntryHref("/settings");
-const webSettingsHref = "/settings";
+const settingsHref = telegramEntryHref("/settings/notifications");
+const webSettingsHref = "/settings/notifications";
 
 function SettingsLink({ href = settingsHref }: { href?: string }) {
   return (

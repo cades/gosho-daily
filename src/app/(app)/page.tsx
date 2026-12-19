@@ -122,7 +122,7 @@ export default async function HomePage({
           <p className="mt-2 text-xs text-muted-foreground">
             {notReceivingLine(notification.reason)}，進度都還在。{" "}
             <Link
-              href="/settings"
+              href="/settings/notifications"
               className="underline underline-offset-4 hover:text-foreground"
             >
               前往通知設定

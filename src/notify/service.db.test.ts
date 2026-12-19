@@ -827,7 +827,7 @@ test("buildMessageContext describes badges with live numbers", async () => {
       badgesInTelegram: "https://gosho.example/telegram?to=%2Fbadges",
     },
     emailLinks: expect.objectContaining({
-      settings: "https://gosho.example/settings",
+      settings: "https://gosho.example/settings/notifications",
     }),
   });
 });
@@ -839,7 +839,7 @@ test("buildMessageContext signs a link that stops email for the member", async (
   });
   const { emailLinks } = await buildMessageContext(client, event, CONTEXT_DEPS);
 
-  expect(emailLinks.settings).toBe("https://gosho.example/settings");
+  expect(emailLinks.settings).toBe("https://gosho.example/settings/notifications");
   expect(emailLinks.stopEmailOneClick).toBe(
     `${emailLinks.stopEmail}/one-click`,
   );

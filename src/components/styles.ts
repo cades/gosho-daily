@@ -1,3 +1,7 @@
+export const cardClass = "rounded-xl border border-border bg-card p-5";
+
+export const cardTitleClass = "font-serif text-lg font-bold text-foreground";
+
 export const fieldClass =
   "rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 

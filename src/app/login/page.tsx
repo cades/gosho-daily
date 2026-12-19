@@ -86,7 +86,7 @@ export default async function LoginPage({
               href={accessSignIn(returnTo)}
               className={`${passkey ? secondaryButtonClass : primaryButtonClass} w-full`}
             >
-              {passkey ? "用 email 驗證碼登入" : "用 passkey 或 email 登入"}
+              用 Cloudflare Access 登入
             </a>
           )}
           <p className="text-center text-sm text-muted-foreground">或用鑰匙登入</p>

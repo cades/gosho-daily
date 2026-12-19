@@ -30,7 +30,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
 
 有四種方式，都只讓擁有者一個人進來，通過之後 app 給一個 30 天的登入狀態（用鑰匙算出來的簽章）：
 
-- **passkey（選用）**：登入後在設定頁新增。裝置保管私鑰，D1 只存公鑰，登入時 app 用 [SimpleWebAuthn](https://simplewebauthn.dev/) 驗簽，不經過 Cloudflare 或其他服務。
+- **passkey（選用）**：登入後在「設定」→「登入方式」新增。裝置保管私鑰，D1 只存公鑰，登入時 app 用 [SimpleWebAuthn](https://simplewebauthn.dev/) 驗簽，不經過 Cloudflare 或其他服務。
   - 每次登入要簽的隨機碼放在簽過的 cookie 裡，5 分鐘內有效，同一個回覆不能用第二次。登入頁是公開的，所以隨機碼不寫進資料庫，陌生人一直按也用不掉每天的寫入額度。
   - 每個 passkey 都附一個用鑰匙算出來的驗證碼。有人拿到鑰匙偷偷新增了 passkey，換鑰匙就會一起失效。
   - passkey 綁定新增時的網址，換網址要重新新增。匯出的檔案不含 passkey。
