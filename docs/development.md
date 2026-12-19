@@ -66,6 +66,13 @@ pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN
 # TELEGRAM_BOT_USERNAME 加到 wrangler.jsonc 的 vars，或在後台加成 Text 變數
 ```
 
+LINE 的設定（官方帳號怎麼開，見[安裝說明的第 6 步](install.md#用-line-收選用)）：
+
+```sh
+pnpm exec wrangler secret put LINE_CHANNEL_SECRET
+pnpm exec wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
+```
+
 ### 選用的設定
 
 | 名稱 | 種類 | 用途 |
@@ -75,6 +82,8 @@ pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN
 | `TELEGRAM_BOT_USERNAME` | Text | 你的 Telegram bot 的帳號 |
 | `RESEND_API_KEY` | Secret | 用 Resend 寄 Email 通知。沒設的話通知設定頁不會出現 Email |
 | `EMAIL_FROM` | Text | 寄件人，例如 `御書每日研讀 <gosho@你的網域>`，網域要先在 Resend 驗證。不設的話用 Resend 的測試寄件地址，只能寄到你的 Resend 帳號信箱 |
+| `LINE_CHANNEL_SECRET` | Secret | 你的 LINE 官方帳號的 channel secret，用來驗 webhook 的簽章 |
+| `LINE_CHANNEL_ACCESS_TOKEN` | Secret | 你的 LINE 官方帳號的 channel access token，用來推播 |
 | `APP_ORIGIN` | Text | 網站的網址。不設的話，程式在你登入時記下你用的網址 |
 
 ## 匯入自己的內容檔
@@ -102,7 +111,8 @@ pnpm content generate-badges 你的內容檔.json badges.json
 | `src/app/` | 頁面和 API（Next.js App Router） |
 | `src/official/` | 從 cht.sgilibrary.org 抓御書 |
 | `src/schedule/` | 什麼時候送哪一段、提醒 |
-| `src/notify/` | 組通知內容，送到 Telegram 和 Email（`mail/` 是寄信服務，現在接 Resend） |
+| `src/notify/` | 組通知內容，送到 Telegram、LINE 和 Email（`mail/` 是寄信服務，現在接 Resend） |
+| `src/line/` | LINE 的 webhook、連結和 Messaging API |
 | `src/gosho-db/` | Prisma client、內容檔的格式和匯入、獎章 |
 | `prisma/schema.prisma` | 資料表 |
 | `migrations/` | D1 的 migration（Wrangler 套用） |

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { getServerEnv } from "~/env";
+import { lineApi } from "~/line/api";
 import { OFFERED_CHANNEL_TYPES } from "~/subscription/channels";
 
 import type { ChannelType } from "~/gosho-db";
@@ -7,6 +8,7 @@ import type { ChannelType } from "~/gosho-db";
 import { type MailSender, createMailSender } from "../mail";
 import type { Channel } from "../types";
 import { createEmailChannel } from "./email";
+import { createLineChannel } from "./line";
 import { createOutboxChannel, createOutboxMailSender } from "./outbox";
 import { createTelegramChannel } from "./telegram";
 
@@ -16,7 +18,7 @@ const outboxDir = () =>
   resolve(/* turbopackIgnore: true */ process.cwd(), OUTBOX_DIR);
 
 export function channelRegistry(): Partial<Record<ChannelType, Channel>> {
-  const { dev, telegram, email } = getServerEnv();
+  const { dev, telegram, email, line } = getServerEnv();
   if (dev.outbox) {
     const dir = outboxDir();
     return Object.fromEntries(
@@ -31,6 +33,7 @@ export function channelRegistry(): Partial<Record<ChannelType, Channel>> {
     channels.TELEGRAM = createTelegramChannel({ token: telegram.botToken });
   if (email)
     channels.EMAIL = createEmailChannel({ sender: createMailSender(email) });
+  if (line) channels.LINE = createLineChannel(lineApi(line.accessToken));
   return channels;
 }
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { holdHint, notReceivingLine } from "~/subscription/copy";
-import { type SubscriberHold, subscriberHold } from "~/subscription/receiving";
-import { pauseSubscription, resumeSubscription } from "~/subscription/settings";
+import { setReceivingFromChat } from "~/subscription/chatCommands";
+import type { SubscriberHold } from "~/subscription/receiving";
 
 import type { PrismaClient } from "~/gosho-db";
 
@@ -45,34 +45,22 @@ async function setReceiving(
   chatId: string,
   receiving: boolean,
 ): Promise<void> {
-  const channel = await client.contactChannel.findUnique({
-    where: { type_address: { type: "TELEGRAM", address: chatId } },
-    select: { memberId: true },
-  });
-  if (!channel) {
-    await reply(chatId, REPLIES.invalid);
-    return;
-  }
-  if (receiving) {
-    const resumed = await resumeSubscription(client, channel.memberId, now);
-    const subscriber = await client.subscriber.findUnique({
-      where: { memberId: channel.memberId },
-      select: { status: true, onboardedAt: true, lastVerifiedAt: true },
-    });
-    const hold = subscriber ? subscriberHold(subscriber, now) : null;
-    await reply(chatId, resumeReply(resumed, hold));
-    return;
-  }
-  const subscriber = await client.subscriber.findUnique({
-    where: { memberId: channel.memberId },
-    select: { status: true },
-  });
-  if (subscriber?.status === "UNSUBSCRIBED") {
-    await reply(chatId, REPLIES.alreadyUnsubscribed);
-    return;
-  }
-  await pauseSubscription(client, channel.memberId);
-  await reply(chatId, REPLIES.paused);
+  const outcome = await setReceivingFromChat(
+    client,
+    "TELEGRAM",
+    chatId,
+    receiving,
+    now,
+  );
+  const text =
+    outcome.kind === "not-linked"
+      ? REPLIES.invalid
+      : outcome.kind === "paused"
+        ? REPLIES.paused
+        : outcome.kind === "already-unsubscribed"
+          ? REPLIES.alreadyUnsubscribed
+          : resumeReply(outcome.resumed, outcome.hold);
+  await reply(chatId, text);
 }
 
 type Deps = {

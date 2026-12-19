@@ -4,11 +4,13 @@ import { db } from "~/db";
 import type { ServerEnv } from "~/env";
 import { rememberOrigin } from "~/origin";
 import { runInBackground, startFetchingBook } from "~/platform";
+import { lineApi } from "~/line/api";
+import { setUpLineWebhook } from "~/line/setup";
 import { setUpTelegramBot } from "~/telegram/setup";
 
 import { sessionCookie } from "./session";
 
-/** After any sign-in: remember the address, see to the fetch and set up the bot. */
+/** After any sign-in: remember the address, see to the fetch and set up the bots. */
 export async function afterSignIn(env: ServerEnv, origin: string): Promise<void> {
   await rememberOrigin(db(), origin);
   runInBackground(
@@ -25,6 +27,10 @@ export async function afterSignIn(env: ServerEnv, origin: string): Promise<void>
     }).catch(() => false);
     runInBackground(setup);
   }
+  if (env.line)
+    runInBackground(
+      setUpLineWebhook(lineApi(env.line.accessToken), origin).catch(() => false),
+    );
 }
 
 /** Finishes a sign-in made by submitting a form or following a link. */
