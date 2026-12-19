@@ -1,6 +1,6 @@
 import { stripSourceTags } from "~/content/sourceTags";
 
-import type { Gosho, Paragraph, PrismaClient } from "~/gosho-db";
+import type { Gosho, Paragraph, PrismaClient, Reading } from "~/gosho-db";
 
 const CHARS_PER_MINUTE = 200;
 const MINUTES_PER_CARD = 0.5;
@@ -73,26 +73,20 @@ export function paragraphTexts(
 
 export async function loadReadingMinutes(
   client: PrismaClient,
-  readingId: string,
+  reading: Pick<Reading, "goshoId" | "seq" | "figureChars" | "paragraphIds">,
 ): Promise<ReadingMinutes> {
-  const { seq, figureChars, gosho, paragraphIds } =
-    await client.reading.findUniqueOrThrow({
-      where: { id: readingId },
+  const [gosho, paragraphs] = await Promise.all([
+    client.gosho.findUniqueOrThrow({
+      where: { id: reading.goshoId },
       select: {
-        seq: true,
+        summary: true,
+        background: true,
         figureChars: true,
-        paragraphIds: true,
-        gosho: {
-          select: {
-            summary: true,
-            background: true,
-            figureChars: true,
-            writtenPrecision: true,
-            writtenAtPlace: true,
-          },
-        },
+        writtenPrecision: true,
+        writtenAtPlace: true,
       },
-    });
-  const paragraphs = await paragraphTexts(client, paragraphIds);
-  return readingMinutes({ seq, figureChars, gosho, paragraphs });
+    }),
+    paragraphTexts(client, reading.paragraphIds),
+  ]);
+  return readingMinutes({ ...reading, gosho, paragraphs });
 }

@@ -1,20 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireMember } from "~/auth/requireMember";
-import { nearlyThere } from "~/badges/book";
-import { loadBadgeEntries } from "~/badges/loadBook";
 import { db } from "~/db";
-import { loadMonthSummary, loadToday } from "~/practice/daily";
-import { loadReadingMinutes } from "~/practice/minutes";
+import { loadHome } from "~/practice/home";
 import {
   cheerLine,
   monthSummaryLine,
   ringFill,
   xueBadge,
 } from "~/practice/rings";
-import { loadRouteChallenge } from "~/practice/routeChallenge";
 import { notReceivingLine } from "~/subscription/copy";
-import { notificationState } from "~/subscription/settings";
 import { taipeiDayLabel } from "~/time/taipei";
 
 import { GoalRow } from "~/components/practice/GoalRow";
@@ -25,35 +20,6 @@ import { RingsLegend } from "~/components/practice/RingsLegend";
 import { RouteChallengeCard } from "~/components/practice/RouteChallengeCard";
 import { StudyRow } from "~/components/practice/StudyRow";
 
-async function openReadingOf(memberId: string) {
-  const delivery = await db().delivery.findFirst({
-    where: { memberId, outcome: "OPEN" },
-    orderBy: { sentAt: "desc" },
-    select: {
-      readingId: true,
-      reading: {
-        select: { title: true, gosho: { select: { title: true } } },
-      },
-    },
-  });
-  if (!delivery) return null;
-  const minutes = await loadReadingMinutes(db(), delivery.readingId);
-  return {
-    readingId: delivery.readingId,
-    title: delivery.reading.title ?? delivery.reading.gosho.title,
-    minutes: minutes.both,
-  };
-}
-
-function countReadableRoutes() {
-  return db().route.count({
-    where: {
-      retiredAt: null,
-      items: { some: { reading: { retiredAt: null } } },
-    },
-  });
-}
-
 export default async function HomePage({
   searchParams,
 }: {
@@ -61,27 +27,12 @@ export default async function HomePage({
 }) {
   const { more, focus } = await searchParams;
   const { memberId } = await requireMember("/");
-  const subscriber = await db().subscriber.findUniqueOrThrow({
-    where: { memberId },
-  });
-  if (!subscriber.onboardedAt) redirect("/welcome");
+  const home = await loadHome(db(), memberId, new Date());
+  if (!home) redirect("/welcome");
 
-  const now = new Date();
-  const [today, month, open, readableRoutes, notification, badgeEntries] =
-    await Promise.all([
-      loadToday(db(), memberId, now),
-      loadMonthSummary(db(), memberId, now),
-      openReadingOf(memberId),
-      countReadableRoutes(),
-      notificationState(db(), memberId, now),
-      loadBadgeEntries(db(), memberId),
-    ]);
-  const challenge = await loadRouteChallenge(db(), memberId, {
-    hasOpenReading: open !== null,
-  });
+  const { today, month, open, notification, challenge, nearlyStamped } = home;
   const cheer = cheerLine(today.rings);
   const monthLine = monthSummaryLine(month);
-  const nearlyStamped = nearlyThere(badgeEntries, 2);
 
   return (
     <main className="space-y-6 pb-6">
@@ -114,7 +65,7 @@ export default async function HomePage({
           <StudyRow
             open={open}
             readToday={today.readToday}
-            hasRoutes={readableRoutes > 0}
+            hasRoutes={home.hasRoutes}
             nothingLeft={more === "nothing-left"}
           />
         </section>

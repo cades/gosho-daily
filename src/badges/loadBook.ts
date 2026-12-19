@@ -7,7 +7,15 @@ export async function loadBadgeEntries(
   client: PrismaClient,
   memberId: string,
 ): Promise<BadgeEntry[]> {
-  const [definitions, awards, facts] = await Promise.all([
+  const [{ definitions, awards }, facts] = await Promise.all([
+    loadStamps(client, memberId),
+    loadBadgeFacts(client, memberId),
+  ]);
+  return buildBadgeEntries(definitions, awards, facts);
+}
+
+export async function loadStamps(client: PrismaClient, memberId: string) {
+  const [definitions, awards] = await Promise.all([
     client.badgeDefinition.findMany({
       where: { retiredAt: null },
       orderBy: { position: "asc" },
@@ -16,7 +24,6 @@ export async function loadBadgeEntries(
       where: { memberId },
       select: { badgeId: true, awardedAt: true },
     }),
-    loadBadgeFacts(client, memberId),
   ]);
-  return buildBadgeEntries(definitions, awards, facts);
+  return { definitions, awards };
 }

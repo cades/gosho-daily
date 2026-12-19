@@ -7,6 +7,12 @@ import type { TestDatabase } from "~/gosho-db/testing";
 
 import { loadReadingMinutes } from "./minutes";
 
+const minutesOf = async (id: string) =>
+  loadReadingMinutes(
+    client,
+    await client.reading.findUniqueOrThrow({ where: { id } }),
+  );
+
 let database: TestDatabase;
 let client: PrismaClient;
 
@@ -41,7 +47,7 @@ it("estimates from every paragraph of the reading, its gosho's background or fig
     },
   });
 
-  expect(await loadReadingMinutes(client, "902@9-2-1")).toEqual({
+  expect(await minutesOf("902@9-2-1")).toEqual({
     vernacular: 18,
     both: 20,
   });
@@ -50,7 +56,7 @@ it("estimates from every paragraph of the reading, its gosho's background or fig
     where: { id: "902" },
     data: { figureChars: 100 },
   });
-  expect(await loadReadingMinutes(client, "902@9-2-1")).toEqual({
+  expect(await minutesOf("902@9-2-1")).toEqual({
     vernacular: 15,
     both: 18,
   });
@@ -59,7 +65,7 @@ it("estimates from every paragraph of the reading, its gosho's background or fig
     where: { id: "902@9-2-1" },
     data: { figureChars: 200 },
   });
-  expect(await loadReadingMinutes(client, "902@9-2-1")).toEqual({
+  expect(await minutesOf("902@9-2-1")).toEqual({
     vernacular: 16,
     both: 19,
   });

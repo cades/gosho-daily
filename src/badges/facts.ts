@@ -1,7 +1,7 @@
 import { taipeiDate } from "~/time/taipei";
 
 import type { PrismaClient } from "~/gosho-db";
-import { loadReadingsByRoute } from "~/gosho-db/wholeTables";
+import { type Book, loadReadingsByRoute } from "~/gosho-db/wholeTables";
 
 export type BadgeContent = {
   gosho: { id: string; volume: number }[];
@@ -170,6 +170,16 @@ export function buildBadgeFacts(
   };
 }
 
+export function badgeContentOf(book: Book): BadgeContent {
+  return {
+    gosho: book.gosho.filter(({ retiredAt }) => retiredAt === null),
+    readings: [...book.readingById.values()].filter(
+      ({ retiredAt }) => retiredAt === null,
+    ),
+    routes: book.routes.filter(({ retired }) => !retired),
+  };
+}
+
 export async function loadBadgeContent(
   client: BadgeReadClient,
 ): Promise<BadgeContent> {
@@ -195,11 +205,12 @@ export async function loadBadgeContent(
 export async function loadMemberRecords(
   client: BadgeReadClient,
   memberId: string,
-): Promise<MemberRecords> {
+) {
   const [completions, notes, practice] = await Promise.all([
     client.completion.findMany({
       where: { memberId },
-      select: { paragraphIds: true, completedAt: true },
+      orderBy: { completedAt: "asc" },
+      select: { readingId: true, paragraphIds: true, completedAt: true },
     }),
     client.note.findMany({
       where: { memberId, deletedAt: null },

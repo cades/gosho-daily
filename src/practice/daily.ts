@@ -17,16 +17,38 @@ function assertToday(day: string, now: Date) {
   if (day !== taipeiDate(now)) throw new StaleDayError(day);
 }
 
-export async function loadToday(
-  client: PrismaClient,
-  memberId: string,
-  now: Date,
-): Promise<{
+export type Today = {
   day: string;
   rings: DayRings;
   goal: string | null;
   readToday: { readingId: string; title: string }[];
-}> {
+};
+
+type DayPractice = { gongyoAt: Date | null; goal: string | null };
+
+export function todayOf(
+  day: string,
+  practice: DayPractice | null | undefined,
+  readToday: Today["readToday"],
+): Today {
+  const goal = practice?.goal ?? null;
+  return {
+    day,
+    rings: {
+      xin: practice?.gongyoAt != null,
+      xing: goal !== null,
+      xueCount: readToday.length,
+    },
+    goal,
+    readToday,
+  };
+}
+
+export async function loadToday(
+  client: PrismaClient,
+  memberId: string,
+  now: Date,
+): Promise<Today> {
   const day = taipeiDate(now);
   const { start, end } = taipeiDayRange(day);
   const [practice, completions] = await Promise.all([
@@ -39,20 +61,14 @@ export async function loadToday(
       include: { reading: { include: { gosho: true } } },
     }),
   ]);
-  const goal = practice?.goal ?? null;
-  return {
+  return todayOf(
     day,
-    rings: {
-      xin: practice?.gongyoAt != null,
-      xing: goal !== null,
-      xueCount: completions.length,
-    },
-    goal,
-    readToday: completions.map((c) => ({
+    practice,
+    completions.map((c) => ({
       readingId: c.readingId,
       title: c.reading.title ?? c.reading.gosho.title,
     })),
-  };
+  );
 }
 
 async function recordPractice(
@@ -97,31 +113,26 @@ export async function saveGoal(
   });
 }
 
-export async function loadMonthSummary(
-  client: PrismaClient,
-  memberId: string,
+export function monthSummary(
+  records: {
+    practice: (DayPractice & { day: string })[];
+    completions: { completedAt: Date }[];
+  },
   now: Date,
-): Promise<{ gongyoDays: number; goals: number; readings: number }> {
+): { gongyoDays: number; goals: number; readings: number } {
   const { firstDay, lastDay } = taipeiMonthRange(now);
-  const days = { gte: firstDay, lte: lastDay };
-  const [gongyoDays, goals, readings] = await Promise.all([
-    client.dailyPractice.count({
-      where: { memberId, day: days, gongyoAt: { not: null } },
-    }),
-    client.dailyPractice.count({
-      where: { memberId, day: days, goal: { not: null } },
-    }),
-    client.completion.count({
-      where: {
-        memberId,
-        completedAt: {
-          gte: taipeiDayRange(firstDay).start,
-          lt: taipeiDayRange(lastDay).end,
-        },
-      },
-    }),
-  ]);
-  return { gongyoDays, goals, readings };
+  const { start } = taipeiDayRange(firstDay);
+  const { end } = taipeiDayRange(lastDay);
+  const practice = records.practice.filter(
+    ({ day }) => day >= firstDay && day <= lastDay,
+  );
+  return {
+    gongyoDays: practice.filter(({ gongyoAt }) => gongyoAt !== null).length,
+    goals: practice.filter(({ goal }) => goal !== null).length,
+    readings: records.completions.filter(
+      ({ completedAt }) => completedAt >= start && completedAt < end,
+    ).length,
+  };
 }
 
 export async function listGoals(

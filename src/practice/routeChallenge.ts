@@ -1,9 +1,10 @@
-import { loadPickHistory, loadRoutesForPick } from "~/schedule/deliver";
+import { loadPickHistory } from "~/schedule/deliver";
 import { finishEstimate } from "~/schedule/estimate";
 import { pickNextReading } from "~/schedule/pickNext";
-import { loadRouteChoices } from "~/subscription/loadRouteChoices";
+import { toRouteChoices } from "~/subscription/routeChoices";
 
-import type { PrismaClient } from "~/gosho-db";
+import type { PrismaClient, Subscriber } from "~/gosho-db";
+import { type Book, loadBook } from "~/gosho-db/wholeTables";
 
 export type SuggestedRoute = { routeId: string; title: string };
 
@@ -19,42 +20,16 @@ export type RouteChallenge = {
 
 export type FinishedRoute = { title: string; next: SuggestedRoute | null };
 
-async function pickAfter(
-  client: PrismaClient,
-  memberId: string,
-  routeId: string,
-) {
-  const [routes, history] = await Promise.all([
-    loadRoutesForPick(client),
-    loadPickHistory(client, memberId),
-  ]);
-  return pickNextReading({ routes, currentRouteId: routeId, ...history });
-}
-
-async function readingTitle(
-  client: PrismaClient,
-  readingId: string,
-): Promise<string> {
-  const reading = await client.reading.findUniqueOrThrow({
-    where: { id: readingId },
-    select: { title: true, gosho: { select: { title: true } } },
-  });
-  return reading.title ?? reading.gosho.title;
-}
-
-export async function loadRouteChallenge(
-  client: PrismaClient,
-  memberId: string,
+export function routeChallengeOf(
+  { routes, readingById }: Book,
+  { currentRouteId, intervalDays }: Pick<Subscriber, "currentRouteId" | "intervalDays">,
+  done: ReadonlySet<string>,
   { hasOpenReading }: { hasOpenReading: boolean },
-): Promise<RouteChallenge | null> {
-  const { currentRouteId, intervalDays } =
-    await client.subscriber.findUniqueOrThrow({
-      where: { memberId },
-      select: { currentRouteId: true, intervalDays: true },
-    });
-  if (!currentRouteId) return null;
-
-  const choices = await loadRouteChoices(client, memberId);
+): RouteChallenge | null {
+  const choices = toRouteChoices(
+    routes.filter(({ retired }) => !retired),
+    done,
+  );
   const route = choices.find(({ id }) => id === currentRouteId);
   if (!route) return null;
 
@@ -64,9 +39,9 @@ export async function loadRouteChallenge(
     done: route.done,
     total: route.total,
   };
+  const pick = pickNextReading({ routes, currentRouteId, done });
 
   if (route.done >= route.total) {
-    const pick = await pickAfter(client, memberId, route.id);
     const next =
       pick && pick.routeId !== route.id
         ? choices.find(({ id }) => id === pick.routeId)
@@ -79,18 +54,31 @@ export async function loadRouteChallenge(
     };
   }
 
-  const pick = hasOpenReading
-    ? null
-    : await pickAfter(client, memberId, route.id);
   return {
     ...progress,
     estimate: finishEstimate(route.total - route.done, intervalDays),
     nextTitle:
-      pick && pick.routeId === route.id
-        ? await readingTitle(client, pick.readingId)
+      !hasOpenReading && pick?.routeId === route.id
+        ? readingById.get(pick.readingId)!.title
         : null,
     nextRoute: null,
   };
+}
+
+export async function loadRouteChallenge(
+  client: PrismaClient,
+  memberId: string,
+  open: { hasOpenReading: boolean },
+): Promise<RouteChallenge | null> {
+  const [subscriber, book, { done }] = await Promise.all([
+    client.subscriber.findUniqueOrThrow({
+      where: { memberId },
+      select: { currentRouteId: true, intervalDays: true },
+    }),
+    loadBook(client),
+    loadPickHistory(client, memberId),
+  ]);
+  return routeChallengeOf(book, subscriber, done, open);
 }
 
 export async function routeFinishedBy(
