@@ -1,4 +1,3 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -8,6 +7,7 @@ import { getServerEnv } from "~/env";
 import { UserExportFormatError, parseUserExport } from "~/export/format";
 import { applyRestore, planRestore } from "~/export/restore";
 import { originOf } from "~/origin";
+import { appDatabase } from "~/platform";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -37,6 +37,6 @@ export async function POST(request: Request) {
 
   const plan = await planRestore(db(), session.memberId, data, new Date());
   const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
-  if (!dryRun) await applyRestore(getCloudflareContext().env.DB, plan);
+  if (!dryRun) await applyRestore(appDatabase(), plan);
   return NextResponse.json({ ok: true, imported: !dryRun, summary: plan.summary });
 }
