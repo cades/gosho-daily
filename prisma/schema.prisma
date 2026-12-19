@@ -363,6 +363,22 @@ model ExamQuestionReading {
   @@index([readingId])
 }
 
+// A passkey the owner added in Settings. It works only at the address it was
+// made for, and only while the GOSHO_KEY it was added under is in use.
+model Passkey {
+  id         String    @id
+  memberId   String
+  publicKey  String
+  counter    Int
+  name       String
+  rpId       String
+  keyMac     String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([memberId])
+}
+
 // One row per app-wide setting, such as the site's own address (appOrigin),
 // remembered at sign-in so that the Cron Trigger can build links.
 model Setting {

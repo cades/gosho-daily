@@ -20,7 +20,7 @@
 
 ## 安裝
 
-不會寫程式也能裝，大約 15 分鐘，全部免費。照[安裝說明](docs/install.md)做：點下面的按鈕部署、設一把鑰匙、等它把御書抓完。之後可以改用 passkey 或 email 驗證碼登入，換手機或瀏覽器都方便。
+不會寫程式也能裝，大約 15 分鐘，全部免費。照[安裝說明](docs/install.md)做：點下面的按鈕部署、設一把鑰匙、等它把御書抓完。之後在設定頁新增 passkey，就能用 Face ID 或指紋登入。
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily)
 

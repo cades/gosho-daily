@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MIN_KEY_LENGTH } from "~/auth/keys";
+import { OWNER_ID } from "~/auth/owner";
+import { loadPasskeys } from "~/auth/passkeys";
+import { db } from "~/db";
 import { getServerEnv } from "~/env";
+import { requestOrigin } from "~/origin";
 
 import { CenteredPage } from "~/components/CenteredPage";
-import { fieldClass, primaryButtonClass } from "~/components/styles";
+import { PasskeySignIn } from "~/components/PasskeySignIn";
+import { fieldClass, primaryButtonClass, secondaryButtonClass } from "~/components/styles";
 
 const errors: Record<string, string> = {
   "wrong-key": "鑰匙不對，請再試一次。",
@@ -22,6 +27,14 @@ function accessSignIn(returnTo: string | undefined): string {
   return `/api/sign-in/access${query ? `?${query}` : ""}`;
 }
 
+async function hasPasskey(passkeySecret: string): Promise<boolean> {
+  const passkeys = await loadPasskeys(
+    { client: db(), passkeySecret },
+    { memberId: OWNER_ID, origin: await requestOrigin() },
+  );
+  return passkeys.some(({ problem }) => !problem);
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -33,10 +46,12 @@ export default async function LoginPage({
 }) {
   const { returnTo: rawReturnTo, error, method } = await searchParams;
   const returnTo = typeof rawReturnTo === "string" ? rawReturnTo : undefined;
-  const { loginKey, loginKeyProblem, access, dev } = getServerEnv();
+  const { loginKey, loginKeyProblem, passkeySecret, access, dev } = getServerEnv();
+  const passkey = loginKey !== null && (await hasPasskey(passkeySecret));
 
-  // With Cloudflare Access set up, signing in is the emailed code: go straight there.
-  if (loginKey && access && !error && method !== "key") redirect(accessSignIn(returnTo));
+  // With Cloudflare Access and no passkey of our own, go straight to its sign-in page.
+  if (loginKey && access && !passkey && !error && method !== "key")
+    redirect(accessSignIn(returnTo));
 
   if (!loginKey)
     return (
@@ -63,11 +78,17 @@ export default async function LoginPage({
 
   return (
     <CenteredPage>
-      {access && (
+      {(passkey || access) && (
         <div className="mb-8 space-y-3">
-          <a href={accessSignIn(returnTo)} className={`${primaryButtonClass} block w-full text-center`}>
-            用 passkey 或 email 登入
-          </a>
+          {passkey && <PasskeySignIn returnTo={returnTo} />}
+          {access && (
+            <a
+              href={accessSignIn(returnTo)}
+              className={`${passkey ? secondaryButtonClass : primaryButtonClass} w-full`}
+            >
+              {passkey ? "用 email 驗證碼登入" : "用 passkey 或 email 登入"}
+            </a>
+          )}
           <p className="text-center text-sm text-muted-foreground">或用鑰匙登入</p>
         </div>
       )}
@@ -79,7 +100,7 @@ export default async function LoginPage({
             name="key"
             required
             autoComplete="current-password"
-            autoFocus={!access}
+            autoFocus={!access && !passkey}
             className={`${fieldClass} mt-1 w-full`}
           />
         </label>

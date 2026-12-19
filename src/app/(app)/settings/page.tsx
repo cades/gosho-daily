@@ -1,18 +1,27 @@
+import { loadPasskeys } from "~/auth/passkeys";
 import { requireMember } from "~/auth/requireMember";
 import { db } from "~/db";
 import { getServerEnv } from "~/env";
+import { requestOrigin } from "~/origin";
 import { noChannelsHint, notReceivingLine } from "~/subscription/copy";
 import { loadRouteChoices } from "~/subscription/loadRouteChoices";
 import { notificationState } from "~/subscription/settings";
 
+import { AddPasskey } from "~/components/AddPasskey";
 import { EmailChannelRow } from "~/components/EmailChannelRow";
 import { ImportForm } from "~/components/ImportForm";
+import { PasskeyList } from "~/components/PasskeyList";
 import { TelegramChannelRow } from "~/components/TelegramChannelRow";
 import { ChallengeFields } from "~/components/challenge/ChallengeFields";
 import { primaryButtonClass, secondaryButtonClass } from "~/components/styles";
 
 import { HoldHint } from "./HoldHint";
-import { pauseAction, resumeAction, updateScheduleAction } from "./actions";
+import {
+  pauseAction,
+  removePasskeyAction,
+  resumeAction,
+  updateScheduleAction,
+} from "./actions";
 import { FetchProgress } from "~/official/FetchProgress";
 
 const messages: Record<string, string> = {
@@ -36,7 +45,9 @@ export default async function SettingsPage({
 }) {
   const { memberId } = await requireMember("/settings");
   const { error, saved } = await searchParams;
-  const [subscriber, routes, email, telegram, state] = await Promise.all([
+  const { passkeySecret, telegram: telegramSettings } = getServerEnv();
+  const origin = await requestOrigin();
+  const [subscriber, routes, email, telegram, state, passkeys] = await Promise.all([
     db().subscriber.findUniqueOrThrow({ where: { memberId } }),
     loadRouteChoices(db(), memberId),
     db().contactChannel.findUnique({
@@ -46,8 +57,9 @@ export default async function SettingsPage({
       where: { memberId_type: { memberId, type: "TELEGRAM" } },
     }),
     notificationState(db(), memberId, new Date()),
+    loadPasskeys({ client: db(), passkeySecret }, { memberId, origin }),
   ]);
-  const telegramConfigured = getServerEnv().telegram !== null;
+  const telegramConfigured = telegramSettings !== null;
 
   return (
     <div className="space-y-6 pb-8">
@@ -150,6 +162,14 @@ export default async function SettingsPage({
           把「匯出我的資料」下載的 JSON 檔放回來，或從另一個 gosho-daily 搬過來。匯入前會先告訴你有幾筆。
         </p>
         <ImportForm />
+      </section>
+      <section className={cardClass}>
+        <h2 className={cardTitleClass}>用 passkey 登入</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          新增之後，用 Face ID、指紋或裝置密碼就能登入，不用再貼鑰匙。鑰匙還是要留著，換手機或 passkey 不見時要用。
+        </p>
+        <PasskeyList passkeys={passkeys} removeAction={removePasskeyAction} />
+        <AddPasskey />
       </section>
       <section className={cardClass}>
         <h2 className={cardTitleClass}>帳號</h2>
