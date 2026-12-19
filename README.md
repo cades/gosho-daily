@@ -22,7 +22,7 @@
 
 不會寫程式也能裝，大約 15 分鐘，全部免費。照[安裝說明](docs/install.md)做：點下面的按鈕部署、設一把鑰匙、等它把御書抓完。之後可以改用 email 驗證碼登入，換手機或瀏覽器都方便。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily-public)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily)
 
 部署好之後，Worker 每分鐘從官網抓幾頁，全部抓完大約要半天。已經抓到的篇馬上就能讀。
 

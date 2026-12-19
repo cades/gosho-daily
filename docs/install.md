@@ -24,7 +24,7 @@
 
 點這個按鈕：
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily-public)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/gosho-daily)
 
 1. 登入 Cloudflare，再連結你的 GitHub。
 2. 名稱可以不改。它會在你的 GitHub 建一個 repo、在你的 Cloudflare 建一個 Worker 和一個 D1 資料庫。
@@ -103,7 +103,7 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 
 你的網址、鑰匙、讀過的進度和筆記都會留著。
 
-1. **下載新版**：點[這個連結](https://github.com/cades/gosho-daily-public/archive/refs/heads/main.zip)，會下載一個 zip 檔。解壓縮後打開資料夾，一直點進去，直到看見 `src` 資料夾和 `package.json`。
+1. **下載新版**：點[這個連結](https://github.com/cades/gosho-daily/archive/refs/heads/main.zip)，會下載一個 zip 檔。解壓縮後打開資料夾，一直點進去，直到看見 `src` 資料夾和 `package.json`。
 2. **打開你自己的那一份**：登入 [GitHub](https://github.com)，點右上角頭像 → **Repositories**，點第 2 步部署時建立的那個 repo。網址裡要是**你的** GitHub 帳號，不是 `cades`。
 3. 點檔案列表上方的 **Add file** → **Upload files**。
 4. 回到剛才解壓縮的資料夾，把裡面的東西全部拖進 GitHub 的頁面。GitHub 一次最多只能上傳 100 個檔案，太多的話先拖 `src` 以外的，再分幾次拖 `src` 裡的資料夾。
@@ -111,7 +111,7 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 6. 拉到最下面，選 **Commit directly to the `main` branch**，按 **Commit changes**。
 7. Cloudflare 會自動重新部署，資料庫要改的地方也會自動改，大約 3～5 分鐘。回到 repo 的首頁，檔案列表上方的黃點變成綠色勾勾，就更新好了。
 
-出現紅色叉叉表示這次沒有更新成功，原本的版本會繼續運作。到[這裡](https://github.com/cades/gosho-daily-public/issues)開一個 issue，附上截圖。
+出現紅色叉叉表示這次沒有更新成功，原本的版本會繼續運作。到[這裡](https://github.com/cades/gosho-daily/issues)開一個 issue，附上截圖。
 
 不要用「再按一次部署按鈕」來更新：那個按鈕是用來裝新的一份，不是更新原本那份。
 
@@ -123,11 +123,11 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 | 網站說「GOSHO_KEY 太短了」 | 鑰匙至少要 12 個字，建議 20 個字以上。到第 3 步換一把長的 |
 | 鑰匙不對 | 確認輸入的跟 Cloudflare 裡 `GOSHO_KEY` 的值一樣，前後沒有多的空白 |
 | 想換鑰匙 | 照第 3 步改成新的。所有登入中的裝置會被登出，Telegram 裡舊的連結也會失效，用新鑰匙重新登入就好 |
-| 一直顯示「正在從官網抓御書」，數字不動 | 官網可能暫時沒回應，程式會每 10 分鐘再試。超過一天都沒動，到 [這裡](https://github.com/cades/gosho-daily-public/issues) 開 issue |
+| 一直顯示「正在從官網抓御書」，數字不動 | 官網可能暫時沒回應，程式會每 10 分鐘再試。超過一天都沒動，到 [這裡](https://github.com/cades/gosho-daily/issues) 開 issue |
 | 登入頁說「沒有收到 Cloudflare Access 的登入資料」 | Access 應用程式的路徑要是 `api/sign-in/access`，`ACCESS_AUD` 要跟那個應用程式的 AUD 一樣。先用鑰匙登入 |
 | 登入頁說「這個 email 不是這個網站的擁有者」 | `OWNER_EMAIL` 要跟你收驗證碼的 email 一樣 |
 | Telegram 收不到 | 確認第 5 步兩個設定都加了，而且加完之後有登出再登入一次 |
-| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily-public/issues) 開一個 issue，附上截圖 |
+| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily/issues) 開一個 issue，附上截圖 |
 
 ## 注意
 
