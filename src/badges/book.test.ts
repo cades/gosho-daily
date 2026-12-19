@@ -6,6 +6,7 @@ import {
   buildBadgeEntries,
   collapsedLong,
   nearlyThere,
+  stampTotals,
 } from "./book";
 import type { BadgeFacts, DayFacts, GoshoFacts } from "./facts";
 
@@ -305,6 +306,42 @@ describe("buildBadgeEntries", () => {
       earnedOn: null,
       repeat: null,
       nextReadingId: null,
+    });
+  });
+});
+
+describe("stampTotals", () => {
+  it("counts each earned badge once and each repeat day as a stamp", () => {
+    const repeating = (id: string, count: number): BadgeEntry => ({
+      ...entry({ id, earnedOn: "2026.11.17" }),
+      repeat: { count, lastOn: "2026.12.19" },
+    });
+    expect(
+      stampTotals([
+        repeating("rings", 6),
+        repeating("again", 3),
+        entry({ id: "once", earnedOn: "2026.11.20" }),
+        entry({ id: "open", done: 1, target: 3 }),
+        { ...entry({ id: "open-repeat" }), repeat: { count: 0, lastOn: null } },
+      ]),
+    ).toEqual({ kinds: 3, stamps: 10 });
+  });
+
+  it("counts an earned repeating badge at least once", () => {
+    expect(
+      stampTotals([
+        {
+          ...entry({ id: "rings", earnedOn: "2026.11.17" }),
+          repeat: { count: 0, lastOn: null },
+        },
+      ]),
+    ).toEqual({ kinds: 1, stamps: 1 });
+  });
+
+  it("is zero before any badge", () => {
+    expect(stampTotals([entry({ id: "open" })])).toEqual({
+      kinds: 0,
+      stamps: 0,
     });
   });
 });

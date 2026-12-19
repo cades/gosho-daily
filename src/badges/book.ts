@@ -171,3 +171,21 @@ export function collapsedLong(entries: BadgeEntry[]): {
   const shown = long.slice(0, COLLAPSED_LONG_COUNT);
   return { shown, hidden: long.length - shown.length };
 }
+
+/**
+ * How many kinds of badge are earned, and how many stamps that makes:
+ * a badge you can earn again (such as 三圈全滿) counts once per day earned.
+ */
+export function stampTotals(entries: BadgeEntry[]): {
+  kinds: number;
+  stamps: number;
+} {
+  const earned = entries.filter((entry) => entry.earnedOn !== null);
+  return {
+    kinds: earned.length,
+    stamps: earned.reduce(
+      (sum, entry) => sum + Math.max(1, entry.repeat?.count ?? 1),
+      0,
+    ),
+  };
+}
