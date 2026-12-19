@@ -37,6 +37,7 @@ export function AppNav() {
           </span>
           <Link
             href="/settings"
+            prefetch={pathname !== "/settings"}
             aria-label="設定"
             aria-current={gearCurrent}
             className={gearClass}
@@ -63,6 +64,7 @@ export function AppNav() {
           ))}
           <Link
             href="/settings"
+            prefetch={pathname !== "/settings"}
             aria-label="設定"
             aria-current={gearCurrent}
             className={gearClass}

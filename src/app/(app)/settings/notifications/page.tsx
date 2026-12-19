@@ -4,6 +4,7 @@ import { getServerEnv } from "~/env";
 import { noChannelsHint, notReceivingLine } from "~/subscription/copy";
 import { notificationState } from "~/subscription/settings";
 
+import { RefreshOnReturn } from "~/components/RefreshOnReturn";
 import { SettingsSubpage } from "~/components/SettingsSubpage";
 import { TelegramChannelRow } from "~/components/TelegramChannelRow";
 import { cardClass, cardTitleClass, secondaryButtonClass } from "~/components/styles";
@@ -24,6 +25,7 @@ export default async function NotificationSettingsPage() {
 
   return (
     <SettingsSubpage title="通知設定">
+      <RefreshOnReturn />
       {!state.receiving && (
         <p className="rounded-lg bg-muted p-3 text-sm text-foreground">
           目前不會收到任何通知，進度都還在。
