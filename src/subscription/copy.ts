@@ -34,6 +34,8 @@ export function disabledReasonLabel(reason: string | null): string | null {
       return "這個信箱回報了垃圾信";
     case "BLOCKED":
       return "你封鎖了 bot，重新連結後才能收到";
+    case "UNVERIFIED":
+      return "還沒確認，按確認信裡的連結就會開始寄";
     default:
       return "這個管道目前無法使用";
   }
@@ -54,14 +56,24 @@ export function notReceivingLine(
   }
 }
 
+type ChannelHintState = { disabledReason: string | null } | null;
+
 export function noChannelsHint(
-  telegram: { disabledReason: string | null } | null,
+  telegram: ChannelHintState,
   telegramConfigured: boolean,
+  email: ChannelHintState = null,
+  emailConfigured = false,
 ): string {
-  if (!telegramConfigured)
-    return "這個網站還沒設定 Telegram。照安裝說明的第 5 步做完，就能在這裡連結。";
-  if (!telegram) return "連結下面的 Telegram，就會收到御書。";
-  if (telegram.disabledReason === "BLOCKED")
+  if (emailConfigured && email?.disabledReason === "UNVERIFIED")
+    return "按確認信裡的連結，就會開始用 Email 收到御書。";
+  if (telegramConfigured && telegram?.disabledReason === "BLOCKED")
     return "重新連結下面的 Telegram，就會收到御書。";
-  return "打開下面的 Telegram 通知，就會收到御書。";
+  if (telegramConfigured && telegram)
+    return "打開下面的 Telegram 通知，就會收到御書。";
+  if (emailConfigured && email) return "打開下面的 Email 通知，就會收到御書。";
+  if (telegramConfigured && emailConfigured)
+    return "連結下面的 Telegram，或填你的 Email，就會收到御書。";
+  if (telegramConfigured) return "連結下面的 Telegram，就會收到御書。";
+  if (emailConfigured) return "在下面填你的 Email，就會收到御書。";
+  return "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 Email 收」那段接 Email，就能在這裡打開。";
 }

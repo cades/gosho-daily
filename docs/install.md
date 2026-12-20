@@ -1,6 +1,6 @@
 # 安裝說明：架一個只給自己用的讀御書 app
 
-裝好之後，你會有一個自己的網址，每天照你選的時間送一段御書到 Telegram（選用），也可以直接在網站上讀。
+裝好之後，你會有一個自己的網址，每天照你選的時間送一段御書到 Telegram 或 Email（都是選用），也可以直接在網站上讀。
 
 不用會寫程式，跟著點就好，大約 15 分鐘。全部免費。
 
@@ -11,6 +11,7 @@
 | [GitHub](https://github.com/signup) | 放你自己的那一份程式 | 免費 |
 | [Cloudflare](https://dash.cloudflare.com/sign-up) | 執行程式、存資料的地方 | 免費 |
 | [Telegram](https://telegram.org)（選用） | 每天收到御書 | 免費 |
+| [Resend](https://resend.com/signup)（選用） | 每天用 Email 收到御書 | 免費（一天最多 100 封） |
 
 每個人都要架**自己的一份**。御書有版權，網站的條款只允許個人使用，所以不能共用別人的網址和鑰匙。
 
@@ -74,6 +75,23 @@ https://gosho-daily.你的名字.workers.dev
 接好之後，每天會照你選的時間收到一段，讀完才送下一段。在 Telegram 傳 `/pause` 暫停、`/resume` 恢復。
 
 連結好之後，從 Telegram 的「讀這段」按鈕打開 app 不用再登入：Telegram 會帶一份用你的 bot token 簽過的身分資料，app 確認是你連結的那個 Telegram 帳號就直接讓你進來，別人的 Telegram 帳號打不開。
+
+## 用 Email 收（選用）
+
+想每天在信箱收到御書，要有一個寄信服務幫你寄。這裡用 [Resend](https://resend.com)，免費方案一天最多 100 封，自己用很夠。跟 Telegram 可以只選一個，也可以兩個都開。
+
+1. 到 [Resend](https://resend.com/signup) 註冊，記得你註冊用的 email。
+2. 登入後到 **API Keys** → **Create API Key**，名字隨便取，權限選 **Sending access**，按 **Add**。它會給你一串 `re_` 開頭的 key，只會顯示這一次，先存在密碼管理器裡。這串 key 等於寄信的密碼，不要給別人。
+3. 回到 Cloudflare 後台你的 Worker → **Settings** → **Variables and Secrets** → **Add**：Type 選 **Secret**，名稱 `RESEND_API_KEY`，值貼上那串 key。
+4. 按 **Deploy**（或 Save）。
+5. 回到你的網址，打開「設定」→「通知」，在 Email 那一列填**你註冊 Resend 的那個 email**，按「寄確認信」。
+6. 到信箱打開「確認用這個信箱收御書」，按「確認這個信箱」，再按頁面上的「確認」。之後就會照你選的時間收到信。
+
+**只能寄到你註冊 Resend 的信箱**：沒有自己的網域時，信是從 Resend 的測試寄件地址（`onboarding@resend.dev`）寄出，Resend 只讓它寄到你的帳號信箱。這個 app 只給你自己用，所以剛好夠。
+
+**想寄到別的信箱，或用自己的寄件地址**：要有自己的網域。在 Resend 的 **Domains** 加入網域，照畫面到你的網域商加 DNS 紀錄，等它顯示 Verified。再到 Worker 的 **Variables and Secrets** 加一個 **Text** 變數 `EMAIL_FROM`，值像 `御書每日研讀 <gosho@你的網域>`，按 **Deploy**。
+
+每封信最下面都有「取消 Email 通知」，按了就不會再寄，其他通知和進度都不受影響。想暫時不收，也可以在「設定」→「通知」按「關閉」。
 
 ## 第 6 步：用 Face ID 或指紋登入（選用，建議）
 
@@ -203,12 +221,16 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 | 登入頁說「這個 email 不是這個網站的擁有者」 | `OWNER_EMAIL` 要跟你收驗證碼的 email 一樣 |
 | 每點一下都要等一秒以上 | 先更新到新版。還是慢的話，照「[每點一下都要等？讓程式靠近資料庫](#每點一下都要等讓程式靠近資料庫選用)」檢查 |
 | Telegram 收不到 | 確認第 5 步兩個設定都加了，而且加完之後有登出再登入一次 |
+| 通知設定頁寫「Email 尚未設定」 | `RESEND_API_KEY` 還沒加，或加完沒按 Deploy。照「用 Email 收」的第 3、4 步 |
+| 按「寄確認信」說只能寄到註冊 Resend 的信箱 | 改填你註冊 Resend 用的 email，或照「用 Email 收」最後一段改用自己的網域 |
+| 按「寄確認信」說寄不出去 | 確認 `RESEND_API_KEY` 是完整的 `re_` 開頭那串，前後沒有空白。到 Resend 後台的 **Emails** 或 **Logs** 看有沒有錯誤 |
+| 確認信或御書的信收不到 | 先看垃圾信匣。用測試寄件地址的信比較容易被當成垃圾信，把 `onboarding@resend.dev` 加進聯絡人 |
 | 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily/issues) 開一個 issue，附上截圖 |
 
 ## 注意
 
 - 這不是創價學會的官方工具。信仰和教學上的問題，以學會的指導為準。
 - 抓下來的字可能因為官網改版而解析錯。引用之前點「官網原文」連結核對，以官網和紙本為準。
-- 鑰匙和 Telegram token 要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
+- 鑰匙、Telegram token 和 Resend 的 key 要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
 - 只給自己學習用。不要把網址和鑰匙給別人，也不要把全文匯出或大量轉貼。
 - 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)。

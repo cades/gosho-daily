@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { badgeCtx, ctx, emailLinks, links } from "../testing";
-import { renderEmail } from "./email";
+import { renderEmail, renderVerificationEmail } from "./email";
 
 describe("renderEmail subjects", () => {
   test.each([
@@ -147,4 +147,15 @@ test("everything in the HTML is escaped, the text part stays plain", () => {
   expect(html).not.toContain("<篇>");
   expect(text).toContain("〈<篇>〉");
   expect(subject).toBe("今天的御書：〈<篇>〉");
+});
+
+test("the address check has the confirm link, no unsubscribe footer and no headers", () => {
+  const url = "https://gosho.example/verify-email/abc";
+  const { subject, html, text, headers } = renderVerificationEmail(url);
+  expect(subject).toBe("確認用這個信箱收御書");
+  expect(html).toContain(`href="${url}"`);
+  expect(text).toContain(`確認這個信箱：${url}`);
+  expect(text).toContain("不是你自己要設定的話，不用理這封信。");
+  expect(html).not.toContain("取消 Email 通知");
+  expect(headers).toEqual([]);
 });

@@ -237,11 +237,29 @@ test("paused members, members without channels, and members who have not finishe
   expect(await client.notificationEvent.count()).toBe(0);
 });
 
-test("a member who only turned email on gets nothing, because email is not offered", async () => {
+test("a member who only turned email on gets readings", async () => {
   await subscribe("email-only", { readyAt: t("2026-11-16T06:00:00+08:00") });
   await client.contactChannel.update({
     where: { memberId_type: { memberId: "email-only", type: "TELEGRAM" } },
     data: { type: "EMAIL", address: "email-only@example.com" },
+  });
+
+  expect(await tick("2026-11-16T07:00:00+08:00")).toMatchObject({
+    newReadings: 1,
+  });
+  expect(await client.delivery.count()).toBe(1);
+});
+
+test("an address still waiting for its link gets nothing", async () => {
+  await subscribe("unconfirmed", { readyAt: t("2026-11-16T06:00:00+08:00") });
+  await client.contactChannel.update({
+    where: { memberId_type: { memberId: "unconfirmed", type: "TELEGRAM" } },
+    data: {
+      type: "EMAIL",
+      address: "unconfirmed@example.com",
+      enabled: false,
+      disabledReason: "UNVERIFIED",
+    },
   });
 
   expect(await tick("2026-11-16T07:00:00+08:00")).toMatchObject({

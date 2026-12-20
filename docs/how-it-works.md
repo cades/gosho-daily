@@ -8,7 +8,7 @@
                                          └── 你自己的 D1（御書、進度、筆記、獎章）
 
 Cloudflare Workflow（第一次登入後開始）──▶ cht.sgilibrary.org（抓完整部御書就結束）
-Cloudflare 排程（每 10 分鐘）──▶ 你的 Worker ──▶ Telegram（到時間的那一段、提醒）
+Cloudflare 排程（每 10 分鐘）──▶ 你的 Worker ──▶ Telegram／Email（到時間的那一段、提醒）
 ```
 
 - **網站**：Next.js 16 的 app，用 [OpenNext](https://opennext.js.org/cloudflare) 包成一個 Cloudflare Worker。資料庫是 Cloudflare D1（SQLite），程式用 Prisma 7 讀寫。
@@ -66,7 +66,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
 
 程式在 `src/schedule/`。
 
-- 每 10 分鐘看一次（送的時間只會是整點或半點，中間幾次用來補送失敗的通知）：誰到了該送下一段的時間（照你選的頻率和時間），就從學習路線挑下一段沒讀過的，送到 Telegram。
+- 每 10 分鐘看一次（送的時間只會是整點或半點，中間幾次用來補送失敗的通知）：誰到了該送下一段的時間（照你選的頻率和時間），就從學習路線挑下一段沒讀過的，送到 Telegram 和 Email（有開的那幾個）。
 - 讀完才送下一段。一段沒讀，第 3 天和第 10 天各提醒一次。
 - 同一時間只會有一個排程在送（`Lease` 表：用條件式寫入搶一個有期限的租約，排程當掉的話 2 分鐘後自動失效）。每一筆寫入本身也是條件式的，所以就算兩個排程同時跑，也不會把同一段送兩次。
 

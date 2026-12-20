@@ -13,6 +13,8 @@ pnpm content import-content --sample   # 放一份假字的範例內容
 pnpm dev                     # http://localhost:3010
 ```
 
+在 `.dev.vars` 加 `GOSHO_DEV_OUTBOX=1` 的話，通知和確認信不會真的送出，會寫成檔案放在 `.outbox/`。
+
 `pnpm dev` 用的是本機的 D1 和 `.dev.vars`，跟部署後的 Worker 一樣，但是不會抓御書：Workflow 要用下面的 `pnpm preview` 才會跑。用 `GOSHO_DEV_LOGIN=1` 時，打開 `/dev/login` 就能直接登入。
 
 想在本機用 Worker 的執行環境跑一次（比較接近正式環境）：
@@ -71,6 +73,8 @@ pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN
 | `GOSHO_KEY` | Secret，必填 | 登入用的鑰匙，其他祕密都從它算出來 |
 | `TELEGRAM_BOT_TOKEN` | Secret | 你的 Telegram bot 的 token |
 | `TELEGRAM_BOT_USERNAME` | Text | 你的 Telegram bot 的帳號 |
+| `RESEND_API_KEY` | Secret | 用 Resend 寄 Email 通知。沒設的話通知設定頁不會出現 Email |
+| `EMAIL_FROM` | Text | 寄件人，例如 `御書每日研讀 <gosho@你的網域>`，網域要先在 Resend 驗證。不設的話用 Resend 的測試寄件地址，只能寄到你的 Resend 帳號信箱 |
 | `APP_ORIGIN` | Text | 網站的網址。不設的話，程式在你登入時記下你用的網址 |
 
 ## 匯入自己的內容檔
@@ -98,7 +102,7 @@ pnpm content generate-badges 你的內容檔.json badges.json
 | `src/app/` | 頁面和 API（Next.js App Router） |
 | `src/official/` | 從 cht.sgilibrary.org 抓御書 |
 | `src/schedule/` | 什麼時候送哪一段、提醒 |
-| `src/notify/` | 組通知內容，送到 Telegram |
+| `src/notify/` | 組通知內容，送到 Telegram 和 Email（`mail/` 是寄信服務，現在接 Resend） |
 | `src/gosho-db/` | Prisma client、內容檔的格式和匯入、獎章 |
 | `prisma/schema.prisma` | 資料表 |
 | `migrations/` | D1 的 migration（Wrangler 套用） |
