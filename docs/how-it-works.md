@@ -8,7 +8,7 @@
                                          └── 你自己的 D1（御書、進度、筆記、獎章）
 
 Cloudflare Workflow（第一次登入後開始）──▶ cht.sgilibrary.org（抓完整部御書就結束）
-Cloudflare 排程（每 10 分鐘）──▶ 你的 Worker ──▶ Telegram／Email（到時間的那一段、提醒）
+Cloudflare 排程（每 10 分鐘）──▶ 你的 Worker ──▶ Telegram／LINE／Email（到時間的那一段、提醒）
 ```
 
 - **網站**：Next.js 16 的 app，用 [OpenNext](https://opennext.js.org/cloudflare) 包成一個 Cloudflare Worker。資料庫是 Cloudflare D1（SQLite），程式用 Prisma 7 讀寫。
@@ -36,6 +36,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
   - 每個 passkey 都附一個用鑰匙算出來的驗證碼。有人拿到鑰匙偷偷新增了 passkey，換鑰匙就會一起失效。
   - passkey 綁定新增時的網址，換網址要重新新增。匯出的檔案不含 passkey。
 - **Cloudflare Access 的 passkey 或 email 驗證碼（選用）**：Access 只擋 `/api/sign-in/access` 這個路徑。通過的請求會帶 Access 簽的 JWT（`Cf-Access-Jwt-Assertion`），app 用你 team 的公鑰驗簽，檢查 AUD 和簽發者，email 要等於 `OWNER_EMAIL`。其他路徑不經過 Access，所以 webhook、排程、Telegram 都不用放行規則。
+- **LINE**：LINE 送來的 webhook 都用 channel secret 簽過（`X-Line-Signature`，HMAC-SHA256），簽章不對就不處理。連結 LINE 要先登入，程式在設定頁產生一個 15 分鐘內有效、只能用一次的連結碼，你從 LINE 傳給官方帳號，app 才記下你的 LINE userId。之後推播只送到這個 userId。LINE 裡的「讀這段」用手機的瀏覽器打開，不會在 LINE 裡自動登入。
 - **Telegram**：從 Telegram 打開時，app 驗證 Telegram 用 bot token 簽的身分資料（24 小時內有效），而且那個 Telegram 帳號要是你連結過的。連結 Telegram 本身要先登入，所以只有你能連結。
 - **鑰匙**：在登入頁輸入 `GOSHO_KEY`。設了 Access 而且沒有 passkey 時，打開 `/login?method=key` 才會看到。
 
@@ -66,7 +67,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
 
 程式在 `src/schedule/`。
 
-- 每 10 分鐘看一次（送的時間只會是整點或半點，中間幾次用來補送失敗的通知）：誰到了該送下一段的時間（照你選的頻率和時間），就從學習路線挑下一段沒讀過的，送到 Telegram 和 Email（有開的那幾個）。
+- 每 10 分鐘看一次（送的時間只會是整點或半點，中間幾次用來補送失敗的通知）：誰到了該送下一段的時間（照你選的頻率和時間），就從學習路線挑下一段沒讀過的，送到 Telegram、LINE 和 Email（有開的那幾個）。
 - 讀完才送下一段。一段沒讀，第 3 天和第 10 天各提醒一次。
 - 同一時間只會有一個排程在送（`Lease` 表：用條件式寫入搶一個有期限的租約，排程當掉的話 2 分鐘後自動失效）。每一筆寫入本身也是條件式的，所以就算兩個排程同時跑，也不會把同一段送兩次。
 

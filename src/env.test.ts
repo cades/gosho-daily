@@ -53,6 +53,19 @@ describe("parseServerEnv", () => {
     expect(env.telegram?.webhookSecret).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  test("LINE is optional and needs both settings", () => {
+    expect(parseServerEnv(vars({ GOSHO_KEY: KEY })).line).toBeNull();
+    expect(
+      parseServerEnv(vars({ GOSHO_KEY: KEY, LINE_CHANNEL_SECRET: "s" })).line,
+    ).toBeNull();
+    const env = parseServerEnv(vars({
+      GOSHO_KEY: KEY,
+      LINE_CHANNEL_SECRET: " s ",
+      LINE_CHANNEL_ACCESS_TOKEN: "t\n",
+    }));
+    expect(env.line).toEqual({ channelSecret: "s", accessToken: "t" });
+  });
+
   test("APP_ORIGIN is optional and loses a trailing slash", () => {
     expect(parseServerEnv(vars({})).appOrigin).toBeNull();
     expect(

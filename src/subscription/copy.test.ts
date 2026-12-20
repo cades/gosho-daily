@@ -8,7 +8,7 @@ describe("noChannelsHint", () => {
       "nothing set up on this site",
       false,
       null,
-      "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 Email 收」那段接 Email，就能在這裡打開。",
+      "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 LINE 收」「用 Email 收」那兩段接 LINE、Email，就能在這裡打開。",
     ],
     ["not linked", true, null, "連結下面的 Telegram，就會收到御書。"],
     [
@@ -26,6 +26,7 @@ describe("noChannelsHint", () => {
   ])("%s", (_, configured, telegram, expected) => {
     expect(noChannelsHint(telegram, configured)).toBe(expected);
   });
+
 });
 
 describe("noChannelsHint with email set up", () => {
@@ -50,6 +51,43 @@ describe("noChannelsHint with email set up", () => {
     ["Telegram turned off comes first", true, off, off, "打開下面的 Telegram 通知，就會收到御書。"],
   ])("%s", (_, telegramConfigured, telegram, email, expected) => {
     expect(noChannelsHint(telegram, telegramConfigured, email, true)).toBe(expected);
+  });
+});
+
+describe("noChannelsHint with LINE set up", () => {
+  const off = { disabledReason: null };
+  const blocked = { disabledReason: "BLOCKED" };
+  test.each([
+    ["only LINE set up", false, null, false, null, "連結下面的 LINE，就會收到御書。"],
+    [
+      "Telegram and LINE set up",
+      true,
+      null,
+      false,
+      null,
+      "連結下面的 Telegram 或 LINE，就會收到御書。",
+    ],
+    [
+      "all three set up",
+      true,
+      null,
+      true,
+      null,
+      "連結下面的 Telegram 或 LINE，或填你的 Email，就會收到御書。",
+    ],
+    ["LINE turned off", false, null, false, off, "打開下面的 LINE 通知，就會收到御書。"],
+    [
+      "the account blocked",
+      false,
+      null,
+      false,
+      blocked,
+      "在 LINE 解除封鎖你的官方帳號，就會收到御書。",
+    ],
+  ] as const)("%s", (_, telegramConfigured, telegram, emailConfigured, line, expected) => {
+    expect(
+      noChannelsHint(telegram, telegramConfigured, null, emailConfigured, line, true),
+    ).toBe(expected);
   });
 });
 

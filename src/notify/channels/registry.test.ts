@@ -11,6 +11,7 @@ let env: {
     from: string;
     usingTestSender: boolean;
   } | null;
+  line: { accessToken: string } | null;
 };
 vi.mock("~/env", () => ({ getServerEnv: () => env }));
 
@@ -22,7 +23,7 @@ const resend = {
 };
 
 beforeEach(() => {
-  env = { dev: { outbox: false }, telegram: null, email: null };
+  env = { dev: { outbox: false }, telegram: null, email: null, line: null };
 });
 
 test("no channels without configuration", () => {
@@ -41,8 +42,18 @@ test("email is registered when a mail service is configured", () => {
   expect(mailSender()).not.toBeNull();
 });
 
+test("LINE is registered when the account is configured", () => {
+  env.line = { accessToken: "t" };
+  expect(Object.keys(channelRegistry())).toEqual(["LINE"]);
+});
+
 test("dev outbox wins over the real bot and mail service", () => {
-  env = { dev: { outbox: true }, telegram: { botToken: "t" }, email: resend };
-  expect(Object.keys(channelRegistry())).toEqual(["TELEGRAM", "EMAIL"]);
+  env = {
+    dev: { outbox: true },
+    telegram: { botToken: "t" },
+    email: resend,
+    line: { accessToken: "t" },
+  };
+  expect(Object.keys(channelRegistry())).toEqual(["TELEGRAM", "EMAIL", "LINE"]);
   expect(mailSender()).not.toBeNull();
 });

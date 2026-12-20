@@ -8,6 +8,7 @@ import { getServerEnv } from "~/env";
 import { FetchProgress } from "~/official/FetchProgress";
 import { requestOrigin } from "~/origin";
 import { challengeSummary, notificationSummary, signInSummary } from "~/settings/summary";
+import { OFFERED_CHANNEL_TYPES, enabledOfferedChannel } from "~/subscription/channels";
 import { notificationState } from "~/subscription/settings";
 
 import { secondaryButtonClass } from "~/components/styles";
@@ -38,12 +39,16 @@ function ItemGroup({ items }: { items: Item[] }) {
 
 export default async function SettingsPage() {
   const { memberId } = await requireMember("/settings");
-  const { passkeySecret, telegram } = getServerEnv();
+  const { passkeySecret, telegram, line, email, dev } = getServerEnv();
   const origin = await requestOrigin();
-  const [subscriber, state, passkeys] = await Promise.all([
+  const [subscriber, state, passkeys, enabledChannels] = await Promise.all([
     db().subscriber.findUniqueOrThrow({ where: { memberId } }),
     notificationState(db(), memberId, new Date()),
     loadPasskeys({ client: db(), passkeySecret }, { memberId, origin }),
+    db().contactChannel.findMany({
+      where: { memberId, ...enabledOfferedChannel },
+      select: { type: true },
+    }),
   ]);
   const route =
     subscriber.currentRouteId === null
@@ -73,7 +78,11 @@ export default async function SettingsPage() {
             title: "通知",
             summary: notificationSummary({
               reason: state.reason,
-              telegramConfigured: telegram !== null,
+              anyConfigured:
+                telegram !== null || line !== null || email !== null || dev.outbox,
+              enabled: OFFERED_CHANNEL_TYPES.filter((type) =>
+                enabledChannels.some((channel) => channel.type === type),
+              ),
             }),
           },
         ]}

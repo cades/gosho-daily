@@ -1,6 +1,6 @@
 # 安裝說明：架一個只給自己用的讀御書 app
 
-裝好之後，你會有一個自己的網址，每天照你選的時間送一段御書到 Telegram 或 Email（都是選用），也可以直接在網站上讀。
+裝好之後，你會有一個自己的網址，每天照你選的時間送一段御書到 Telegram、LINE 或 Email（都是選用），也可以直接在網站上讀。
 
 不用會寫程式，跟著點就好，大約 15 分鐘。全部免費。
 
@@ -12,6 +12,7 @@
 | [Cloudflare](https://dash.cloudflare.com/sign-up) | 執行程式、存資料的地方 | 免費 |
 | [Telegram](https://telegram.org)（選用） | 每天收到御書 | 免費 |
 | [Resend](https://resend.com/signup)（選用） | 每天用 Email 收到御書 | 免費（一天最多 100 封） |
+| [LINE 官方帳號](https://manager.line.biz)（選用） | 每天在 LINE 收到御書 | 免費方案每月 200 則推播，自己用夠了 |
 
 每個人都要架**自己的一份**。御書有版權，網站的條款只允許個人使用，所以不能共用別人的網址和鑰匙。
 
@@ -92,6 +93,41 @@ https://gosho-daily.你的名字.workers.dev
 **想寄到別的信箱，或用自己的寄件地址**：要有自己的網域。在 Resend 的 **Domains** 加入網域，照畫面到你的網域商加 DNS 紀錄，等它顯示 Verified。再到 Worker 的 **Variables and Secrets** 加一個 **Text** 變數 `EMAIL_FROM`，值像 `御書每日研讀 <gosho@你的網域>`，按 **Deploy**。
 
 每封信最下面都有「取消 Email 通知」，按了就不會再寄，其他通知和進度都不受影響。想暫時不收，也可以在「設定」→「通知」按「關閉」。
+
+## 用 LINE 收（選用）
+
+想每天在 LINE 收到御書，要開一個只屬於你的 LINE 官方帳號，只有你自己會加它好友。跟 Telegram、Email 可以只選一個，也可以都開。這一步比 Telegram 多幾個畫面，大約 15 分鐘，用電腦做比較方便，最後的連結要用手機。
+
+**開官方帳號，打開 Messaging API**
+
+1. 到 [LINE Official Account Manager](https://manager.line.biz) 用你的 LINE 帳號登入，建立一個 LINE 官方帳號。名稱隨便取（例如「我的御書」），方案用免費的「輕用量」就夠了。
+2. 在官方帳號的頁面，點右上角「設定」→ 左邊「Messaging API」→「啟用 Messaging API」。第一次會要你填名字和 email 建一個開發者帳號，再選或建立一個「服務提供者」（provider），名稱也隨便取。provider 選了之後不能換，建一個新的最單純。
+3. 同一頁的左邊「回應設定」：「Webhook」打開，「自動回應訊息」關掉，「加入好友的歡迎訊息」也可以關掉。這樣你傳給官方帳號的訊息才會交給你的 app 回答。
+
+**拿兩串密碼**
+
+4. 到 [LINE Developers Console](https://developers.line.biz/console/)，用同一個 LINE 帳號登入，點剛才的 provider，再點跟官方帳號同名的 channel。
+5. **Basic settings** 分頁拉到下面，複製 **Channel secret**。
+6. **Messaging API** 分頁拉到最下面，在 **Channel access token** 按 **Issue**，複製那一長串。這兩串都等於官方帳號的密碼，不要給別人。
+7. 同一個 **Messaging API** 分頁，確認 **Use webhook** 是打開的。Webhook URL 不用自己填，第 9 步登入時程式會自動填。
+
+**設到 Cloudflare**
+
+8. 回到 Cloudflare 後台你的 Worker → **Settings** → **Variables and Secrets**，加兩個，Type 都選 **Secret**：
+   - 名稱 `LINE_CHANNEL_SECRET`，值是第 5 步的 Channel secret。
+   - 名稱 `LINE_CHANNEL_ACCESS_TOKEN`，值是第 6 步的 channel access token。
+
+   按 **Deploy**（或 Save）。
+9. 回到你的網址，**登出再登入一次**。登入時程式會把官方帳號的 webhook 接到你的網址。
+
+**加好友、連結**
+
+10. 用手機加你的官方帳號好友：在 LINE Official Account Manager 的官方帳號首頁，有「加入好友」的 QR code 和連結。加好友之後，它會回你「請到御書網站的通知設定頁，按『連結 LINE』」，表示 webhook 接好了。
+11. 用**手機**打開你的網址 →「設定」→「通知」，按「連結 LINE」。LINE 會打開官方帳號的聊天室，訊息已經打好（「連結」加一串字），直接按傳送。它回「連結好了」就完成了。
+
+接好之後，每天會照你選的時間在 LINE 收到一段，按「讀這段」會用手機的瀏覽器打開 app（不是 LINE 裡面的瀏覽器），所以手機的瀏覽器要先登入過；建議做第 6 步，用 Face ID 登入比較快。在 LINE 傳「暫停」暫停、「恢復」恢復、「解除連結」解除連結。
+
+關於費用：LINE 官方帳號的免費方案每月可以推播 200 則（[LINE 官方說明](https://tw.linebiz.com/column/LINEOA-2026-Price-Plan/)，2026 年 11 月起的方案）。每天一段，加上沒讀時的提醒和蓋到新章的通知，一個月通常幾十則。官方帳號回你的訊息（例如回「暫停了」）不算在裡面。免費方案不能加購，也不會自動扣錢；真的用完了，那個月剩下的通知會送不出去，下個月 1 號重新計算。
 
 ## 第 6 步：用 Face ID 或指紋登入（選用，建議）
 
@@ -225,12 +261,15 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 | 按「寄確認信」說只能寄到註冊 Resend 的信箱 | 改填你註冊 Resend 用的 email，或照「用 Email 收」最後一段改用自己的網域 |
 | 按「寄確認信」說寄不出去 | 確認 `RESEND_API_KEY` 是完整的 `re_` 開頭那串，前後沒有空白。到 Resend 後台的 **Emails** 或 **Logs** 看有沒有錯誤 |
 | 確認信或御書的信收不到 | 先看垃圾信匣。用測試寄件地址的信比較容易被當成垃圾信，把 `onboarding@resend.dev` 加進聯絡人 |
+| 設定頁沒有 LINE | 「用 LINE 收」第 8 步的 `LINE_CHANNEL_SECRET` 和 `LINE_CHANNEL_ACCESS_TOKEN` 兩個都要加，名稱要一字不差 |
+| 加官方帳號好友之後它沒回話，或回的是 LINE 的預設訊息 | 確認「用 LINE 收」第 3 步「Webhook」打開、「自動回應訊息」關掉，第 7 步 **Use webhook** 打開，而且第 9 步有登出再登入。在 LINE Developers Console 的 **Messaging API** 分頁，Webhook URL 應該是 `你的網址/api/line/webhook`，按 **Verify** 要顯示 Success |
+| 按「連結 LINE」說連不上 LINE | `LINE_CHANNEL_ACCESS_TOKEN` 可能貼錯或少貼了一段。照「用 LINE 收」第 6 步重新 Issue 一串，貼到 Cloudflare 再試 |
 | 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily/issues) 開一個 issue，附上截圖 |
 
 ## 注意
 
 - 這不是創價學會的官方工具。信仰和教學上的問題，以學會的指導為準。
 - 抓下來的字可能因為官網改版而解析錯。引用之前點「官網原文」連結核對，以官網和紙本為準。
-- 鑰匙、Telegram token 和 Resend 的 key 要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
+- 鑰匙、Telegram token、Resend 的 key 和 LINE 的 channel secret、access token 要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
 - 只給自己學習用。不要把網址和鑰匙給別人，也不要把全文匯出或大量轉貼。
 - 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)。

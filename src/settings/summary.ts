@@ -1,4 +1,5 @@
 import type { PasskeyListItem } from "~/auth/passkeys";
+import type { ChannelType } from "~/gosho-db";
 import { frequencyLabel } from "~/schedule/rules";
 import { notReceivingLine, sendTimeLabel } from "~/subscription/copy";
 import type { NotificationState } from "~/subscription/settings";
@@ -19,15 +20,28 @@ export function challengeSummary({
     .join("・");
 }
 
+const CHANNEL_LABELS: Record<ChannelType, string> = {
+  TELEGRAM: "Telegram",
+  LINE: "LINE",
+  EMAIL: "Email",
+};
+
 export function notificationSummary({
   reason,
-  telegramConfigured,
+  anyConfigured,
+  enabled,
 }: {
   reason: NotificationState["reason"];
-  telegramConfigured: boolean;
+  /** Whether the site has at least one way to send set up. */
+  anyConfigured: boolean;
+  /** The channels that are on, in the order to name them. */
+  enabled: readonly ChannelType[];
 }): string {
-  if (reason === null) return "Telegram 已開啟";
-  if (reason === "no-channels" && !telegramConfigured) return "還沒設定 Telegram";
+  if (reason === null)
+    return enabled.length > 0
+      ? `${enabled.map((type) => CHANNEL_LABELS[type]).join("、")} 已開啟`
+      : "通知已開啟";
+  if (reason === "no-channels" && !anyConfigured) return "還沒設定通知管道";
   return notReceivingLine(reason);
 }
 
