@@ -61,6 +61,8 @@
 | 文件 | 給誰看 |
 |---|---|
 | [安裝說明](docs/install.md) | 不會寫程式，想裝或更新 |
+| [Telegram](docs/telegram.md)、[LINE](docs/line.md)、[Email](docs/email.md) | 接上收通知的管道（選用） |
+| [登入方式](docs/sign-in.md) | 用 passkey 或 Cloudflare Access 登入（選用） |
 | [運作原理](docs/how-it-works.md) | 想知道程式怎麼跑、怎麼抓官網、資料存在哪裡 |
 | [用 AI 產生摘要、背景、圖卡和考題](docs/ai-notes.md) | 想替抓下來的御書加上概要、時代背景、圖卡和考題 |
 | [匯出檔格式](docs/export-format.md) | 想讓別的 app 輸出可以匯入 gosho-daily 的檔案 |

@@ -8,7 +8,7 @@ describe("noChannelsHint", () => {
       "nothing set up on this site",
       false,
       null,
-      "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 LINE 收」「用 Email 收」那兩段接 LINE、Email，就能在這裡打開。",
+      "這個網站還沒設定通知管道。照安裝說明最後「接下來」那段接 Telegram、LINE 或 Email，就能在這裡打開。",
     ],
     ["not linked", true, null, "連結下面的 Telegram，就會收到御書。"],
     [

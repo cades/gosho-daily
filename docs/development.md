@@ -66,7 +66,7 @@ pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN
 # TELEGRAM_BOT_USERNAME 加到 wrangler.jsonc 的 vars，或在後台加成 Text 變數
 ```
 
-LINE 的設定（官方帳號怎麼開，見[安裝說明的第 6 步](install.md#用-line-收選用)）：
+LINE 的設定（官方帳號怎麼開，見[用 LINE 收](line.md)）：
 
 ```sh
 pnpm exec wrangler secret put LINE_CHANNEL_SECRET

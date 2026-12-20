@@ -89,7 +89,7 @@ D1 的資料庫固定在一個地方，Worker 預設在使用者連進 Cloudflar
 
 - **減少輪數**：首頁現在只要 2～3 輪，伺服器時間的中位數降到 0.26 秒。`src/gosho-db/roundTrips.ts` 給測試計算輪數，超過上限測試就會失敗。
 - **預先載入**：主要的頁面和設定頁會在背景先載好，點下去不用等網路。打開御書和存檔還是要等。
-- **固定 Worker 的位置**：在 `wrangler.jsonc` 設 [`placement.region`](https://developers.cloudflare.com/workers/configuration/placement/)。每個人的資料庫位置不一樣，所以 repo 裡沒有預設值，做法在[安裝說明](install.md#每點一下都要等讓程式靠近資料庫選用)。
+- **固定 Worker 的位置**：在 `wrangler.jsonc` 設 [`placement.region`](https://developers.cloudflare.com/workers/configuration/placement/)。每個人的資料庫位置不一樣，所以 repo 裡沒有預設值，做法在[讓程式靠近資料庫](speed.md)。
 
 ## 陣列欄位
 
