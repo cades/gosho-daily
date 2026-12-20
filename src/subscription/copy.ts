@@ -85,5 +85,5 @@ export function noChannelsHint(
     ...(emailConfigured ? [chats.length > 0 ? "或填你的 Email" : "在下面填你的 Email"] : []),
   ];
   if (ways.length > 0) return `${ways.join("，")}，就會收到御書。`;
-  return "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 LINE 收」「用 Email 收」那兩段接 LINE、Email，就能在這裡打開。";
+  return "這個網站還沒設定通知管道。照安裝說明最後「接下來」那段接 Telegram、LINE 或 Email，就能在這裡打開。";
 }
