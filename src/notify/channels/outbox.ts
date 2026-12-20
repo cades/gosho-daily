@@ -90,3 +90,19 @@ export function createOutboxMailSender(dir: string): MailSender {
     },
   };
 }
+
+/** Mail that isn't a reading, such as the address check, for `pnpm dev`. */
+export function createOutboxMailSender(dir: string): MailSender {
+  return {
+    async send(mail) {
+      await mkdir(/* turbopackIgnore: true */ dir, { recursive: true });
+      const name = await writeUnique(
+        dir,
+        `${new Date().toISOString()}-MAIL`,
+        "html",
+        mailPage(mail),
+      );
+      return { ok: true, providerMessageId: name };
+    },
+  };
+}
