@@ -1,5 +1,11 @@
 import type { z } from "zod";
-import { dictionaryEntryLabel, pageLabel, readingHref } from "~/content/labels";
+import {
+  dictionaryEntryLabel,
+  pageLabel,
+  readingHref,
+  sharedTitleNote,
+  sharedTitles,
+} from "~/content/labels";
 import type { GoshoIndexEntry, ParagraphLocation } from "~/content/labels";
 import { isUnderReview } from "~/content/review";
 import type { Mark } from "~/content/segments";
@@ -348,6 +354,7 @@ export async function loadReading(
     ...row,
     readings: readingsByGosho.get(row.id) ?? [],
   }));
+  const sharedGoshoTitles = sharedTitles(liveGosho);
   const goshoTitles = new Set(
     liveGosho.flatMap((g) => [g.title, ...g.aliases]),
   );
@@ -380,6 +387,7 @@ export async function loadReading(
           }
         : null,
       recipientPeople: gosho.recipientPeople,
+      titleNote: sharedTitleNote(gosho.title, gosho.volume, sharedGoshoTitles),
     },
     reading: {
       seq: reading.seq,
@@ -424,6 +432,7 @@ export async function loadReading(
             {
               id: g.id,
               title: g.title,
+              titleNote: sharedTitleNote(g.title, g.volume, sharedGoshoTitles),
               sortDate: g.writtenSortDate,
               precision: g.writtenPrecision,
               leapMonth: g.writtenLeapMonth,

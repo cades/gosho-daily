@@ -9,6 +9,8 @@ import {
   readingHref,
   readingIdFromPath,
   resolvePageTag,
+  sharedTitleNote,
+  sharedTitles,
 } from "./labels";
 
 test("labels", () => {
@@ -141,4 +143,17 @@ test("paragraphs outside every live reading fall back to the gosho index", () =>
   expect(resolvePageTag(page(2, 3), { ...ctx, paragraphs: retired }).href).toBe(
     "/r/A/2-1-1",
   );
+});
+
+test("shared titles are told apart by volume", () => {
+  const shared = sharedTitles([
+    { title: "覆富木書其五" },
+    { title: "覆富木書其四" },
+    { title: "覆富木書其五" },
+  ]);
+  expect([...shared]).toEqual(["覆富木書其五"]);
+  expect(sharedTitleNote("覆富木書其五", 5, shared)).toBe("（文白第五冊）");
+  expect(sharedTitleNote("覆富木書其五", 6, shared)).toBe("（文白第六冊）");
+  expect(sharedTitleNote("覆富木書其五", 7, shared)).toBe("（文白別冊）");
+  expect(sharedTitleNote("覆富木書其四", 5, shared)).toBe("");
 });

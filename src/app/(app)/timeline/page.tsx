@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "~/auth/requireMember";
-import { readingHref } from "~/content/labels";
+import { readingHref, sharedTitleNote, sharedTitles } from "~/content/labels";
 import { db } from "~/db";
 import { loadTimeline } from "~/progress/loadTimeline";
 import {
@@ -58,6 +58,7 @@ function PointLink({ point }: { point: Point }) {
 export default async function TimelinePage() {
   const { memberId } = await requireMember("/timeline");
   const { goshos, done } = await loadTimeline(db(), memberId);
+  const shared = sharedTitles(goshos);
 
   const points: Point[] = sortTimeline(
     goshos.map((g) => ({ ...g, sortDate: g.writtenSortDate })),
@@ -67,7 +68,7 @@ export default async function TimelinePage() {
       id: g.id,
       number: g.number,
       sortDate: g.sortDate,
-      title: g.title,
+      title: `${g.title}${sharedTitleNote(g.title, g.volume, shared)}`,
       href: readingHref(firstUnreadReading(g.readings, done)!.id),
       progress: goshoProgress(g.readings, done),
       year: position === null ? null : Math.floor(position),

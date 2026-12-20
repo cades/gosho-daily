@@ -38,6 +38,36 @@ export function citation(title: string, volume: number, page: number): string {
   return `（〈${title}〉，${EDITION}${volumeName(volume)}第 ${page} 頁）`;
 }
 
+const CHINESE_DIGITS = "〇一二三四五六七八九";
+
+/**
+ * Titles that more than one gosho shares. The official 御書 has a few, such
+ * as 覆富木書其五: a fragment in volume 5 and the fuller text in volume 6.
+ */
+export function sharedTitles(gosho: { title: string }[]): Set<string> {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const { title } of gosho) {
+    if (seen.has(title)) shared.add(title);
+    seen.add(title);
+  }
+  return shared;
+}
+
+/** Tells apart gosho that share a title, by volume: （文白第五冊）. */
+export function sharedTitleNote(
+  title: string,
+  volume: number,
+  shared: ReadonlySet<string>,
+): string {
+  if (!shared.has(title)) return "";
+  const name =
+    volume === SUPPLEMENT_VOLUME
+      ? SUPPLEMENT_VOLUME_NAME
+      : `第${volume < 10 ? CHINESE_DIGITS[volume] : volume}冊`;
+  return `（文白${name}）`;
+}
+
 export function dictionaryEntryLabel(
   entryHeadword: string,
   goshoTitles: ReadonlySet<string>,

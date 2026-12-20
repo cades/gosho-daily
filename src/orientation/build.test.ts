@@ -333,6 +333,40 @@ describe("time card", () => {
     expect(time.moreThisYear).toBe(0);
   });
 
+  test("adds the volume note to gosho that share a title", () => {
+    const input = nyosetsu();
+    input.gosho.titleNote = "（文白第二冊）";
+    input.others = [
+      ...input.others,
+      {
+        id: "410",
+        title: "佐渡御書",
+        titleNote: "（文白第六冊）",
+        sortDate: "1272-03-21",
+        precision: "day",
+        leapMonth: false,
+        href: "/r/410/x",
+      },
+      {
+        id: "411",
+        title: "如說修行抄",
+        titleNote: "（文白第六冊）",
+        sortDate: "1273-05-01",
+        precision: "month",
+        leapMonth: false,
+        href: "/r/411/x",
+      },
+    ];
+    const time = card(buildOrientation(input), "time");
+    expect(time.rows.map((r) => r.text)).toContain(
+      "〈佐渡御書〉（文白第六冊）",
+    );
+    expect(time.rows.find((r) => r.kind === "current")).toMatchObject({
+      text: "〈如說修行抄〉（文白第二冊）",
+      note: "同一個月還寫了〈如說修行抄〉（文白第六冊）、〈諸法實相抄〉",
+    });
+  });
+
   test("leap month is not same month", () => {
     const time = card(buildOrientation(nyosetsu()), "time");
     const current = time.rows.find((r) => r.kind === "current")!;

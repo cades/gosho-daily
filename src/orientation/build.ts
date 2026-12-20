@@ -51,6 +51,8 @@ export type OrientationInput = {
     written: Written;
     writtenAt: { place: string; source: string } | null;
     recipientPeople: string[];
+    /** Tells it apart from another gosho with the same title. */
+    titleNote?: string;
   };
   reading: { seq: number; total: number; pageLabel: string; minutes: number };
   readings: {
@@ -65,6 +67,7 @@ export type OrientationInput = {
   others: (Omit<Written, "text"> & {
     id: string;
     title: string;
+    titleNote?: string;
     href: string;
   })[];
 };
@@ -384,13 +387,13 @@ function timeline(
 
   const current: TimeRow = {
     date: formatDateShort(written),
-    text: `〈${input.gosho.title}〉`,
+    text: `〈${input.gosho.title}〉${input.gosho.titleNote ?? ""}`,
     kind: "current",
   };
   if (sameMonthWorks.length > 0)
     current.note = `同一個月還寫了${sameMonthWorks
       .sort((a, b) => a.at - b.at)
-      .map((o) => `〈${o.title}〉`)
+      .map((o) => `〈${o.title}〉${o.titleNote ?? ""}`)
       .join("、")}`;
 
   const placed = [
@@ -400,7 +403,7 @@ function timeline(
       at: o.at,
       row: {
         date: formatDateShort(o.parts),
-        text: `〈${o.title}〉`,
+        text: `〈${o.title}〉${o.titleNote ?? ""}`,
         kind: "gosho" as const,
         href: o.href,
       },
