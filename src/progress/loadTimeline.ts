@@ -14,6 +14,7 @@ export async function loadTimeline(
         id: true,
         number: true,
         title: true,
+        volume: true,
         writtenSortDate: true,
         writtenPrecision: true,
       },
