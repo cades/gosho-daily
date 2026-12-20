@@ -45,6 +45,12 @@ const lineSchema = z.object({
   LINE_CHANNEL_ACCESS_TOKEN: nonEmpty,
 });
 
+/** A LIFF ID is the LINE Login channel's ID, a hyphen and a code. */
+const liffIdSchema = z
+  .string()
+  .trim()
+  .regex(/^\d+-[A-Za-z0-9]+$/);
+
 export type ServerEnv = {
   /** The owner's sign-in key, or null while GOSHO_KEY is not set. */
   loginKey: string | null;
@@ -64,7 +70,12 @@ export type ServerEnv = {
   /** Email delivery, when a mail service is set up (RESEND_API_KEY). */
   email: EmailConfig | null;
   /** The owner's own LINE Official Account, when both settings are set. */
-  line: { channelSecret: string; accessToken: string } | null;
+  line: {
+    channelSecret: string;
+    accessToken: string;
+    /** LINE_LIFF_ID, set when readings should open inside LINE. */
+    liffId: string | null;
+  } | null;
   /** Cloudflare Access on the sign-in path, when all three settings are set. */
   access: AccessConfig | null;
   accessProblem: "incomplete" | null;
@@ -105,6 +116,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
         ? {
             channelSecret: line.data.LINE_CHANNEL_SECRET.trim(),
             accessToken: line.data.LINE_CHANNEL_ACCESS_TOKEN.trim(),
+            liffId: liffIdSchema.safeParse(raw.LINE_LIFF_ID).data ?? null,
           }
         : null,
     ...parseAccessSettings(raw),

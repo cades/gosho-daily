@@ -36,7 +36,7 @@ Worker 的網址是公開的，所以每一頁都要先登入。請用夠長的�
   - 每個 passkey 都附一個用鑰匙算出來的驗證碼。有人拿到鑰匙偷偷新增了 passkey，換鑰匙就會一起失效。
   - passkey 綁定新增時的網址，換網址要重新新增。匯出的檔案不含 passkey。
 - **Cloudflare Access 的 passkey 或 email 驗證碼（選用）**：Access 只擋 `/api/sign-in/access` 這個路徑。通過的請求會帶 Access 簽的 JWT（`Cf-Access-Jwt-Assertion`），app 用你 team 的公鑰驗簽，檢查 AUD 和簽發者，email 要等於 `OWNER_EMAIL`。其他路徑不經過 Access，所以 webhook、排程、Telegram 都不用放行規則。
-- **LINE**：LINE 送來的 webhook 都用 channel secret 簽過（`X-Line-Signature`，HMAC-SHA256），簽章不對就不處理。連結 LINE 要先登入，程式在設定頁產生一個 15 分鐘內有效、只能用一次的連結碼，你從 LINE 傳給官方帳號，app 才記下你的 LINE userId。之後推播只送到這個 userId。LINE 裡的「讀這段」用手機的瀏覽器打開，不會在 LINE 裡自動登入。
+- **LINE**：LINE 送來的 webhook 都用 channel secret 簽過（`X-Line-Signature`，HMAC-SHA256），簽章不對就不處理。連結 LINE 要先登入，程式在設定頁產生一個 15 分鐘內有效、只能用一次的連結碼，你從 LINE 傳給官方帳號，app 才記下你的 LINE userId。之後推播只送到這個 userId。沒設 `LINE_LIFF_ID` 時，LINE 裡的「讀這段」用手機的瀏覽器打開。設了之後，按鈕打開 LIFF app（`/line`）：頁面向 LINE 拿一份 ID token，app 把它送到 LINE 的 `/oauth2/v2.1/verify` 確認是真的、還沒過期、是發給你那個 LINE Login channel 的，而且裡面的 LINE userId 要是你連結過的那一個，才給你登入狀態。別人的 LINE 帳號打不開。
 - **Telegram**：從 Telegram 打開時，app 驗證 Telegram 用 bot token 簽的身分資料（24 小時內有效），而且那個 Telegram 帳號要是你連結過的。連結 Telegram 本身要先登入，所以只有你能連結。
 - **鑰匙**：在登入頁輸入 `GOSHO_KEY`。設了 Access 而且沒有 passkey 時，打開 `/login?method=key` 才會看到。
 

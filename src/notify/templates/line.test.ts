@@ -41,6 +41,15 @@ describe("renderLine", () => {
     });
   });
 
+  test("with a LIFF app, the button opens the page inside LINE", () => {
+    expect(button(renderLine(ctx(), { liffId: "1657123456-AbCdEfGh" })).uri).toBe(
+      "https://liff.line.me/1657123456-AbCdEfGh?to=%2Fr%2F901",
+    );
+    expect(
+      button(renderLine(badgeCtx(), { liffId: "1657123456-AbCdEfGh" })).uri,
+    ).toBe("https://liff.line.me/1657123456-AbCdEfGh?to=%2Fbadges");
+  });
+
   test("a reminder is two short lines with the same button", () => {
     const message = renderLine(
       ctx({ kind: "REMINDER", reminderNumber: 1, routeChange: { from: "甲", to: "乙" } }),
