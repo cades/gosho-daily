@@ -1,3 +1,5 @@
+import { liffUrl } from "~/line/liff";
+
 import type { BadgeMessage, MessageContext, ReadingMessage } from "../types";
 import {
   BADGES_BUTTON,
@@ -56,6 +58,17 @@ export function inExternalBrowser(url: string): string {
   return parsed.toString();
 }
 
+export type LineRenderOptions = {
+  /** When set, buttons open the app inside LINE instead of the browser. */
+  liffId?: string | null;
+};
+
+function buttonUri(url: string, { liffId }: LineRenderOptions): string {
+  if (!liffId) return inExternalBrowser(url);
+  const { pathname, search } = new URL(url);
+  return liffUrl(liffId, `${pathname}${search}`);
+}
+
 const text = (value: string, extra: Partial<FlexText> = {}): FlexText => ({
   type: "text",
   text: value,
@@ -67,6 +80,7 @@ function bubble(
   altText: string,
   lines: FlexText[],
   button: { label: string; url: string },
+  options: LineRenderOptions,
 ): LineFlexMessage {
   return {
     type: "flex",
@@ -86,7 +100,7 @@ function bubble(
             action: {
               type: "uri",
               label: button.label,
-              uri: inExternalBrowser(button.url),
+              uri: buttonUri(button.url, options),
             },
           },
         ],
@@ -95,7 +109,10 @@ function bubble(
   };
 }
 
-function renderNewReading(message: ReadingMessage): LineFlexMessage {
+function renderNewReading(
+  message: ReadingMessage,
+  options: LineRenderOptions,
+): LineFlexMessage {
   const title = `〈${message.gosho.title}〉${readingPosition(message) ?? ""}`;
   const facts = factsLine(message);
   const routeChange = routeChangeLine(message);
@@ -110,19 +127,27 @@ function renderNewReading(message: ReadingMessage): LineFlexMessage {
       ...(routeChange ? [text(routeChange, { size: "sm" })] : []),
     ],
     { label: READ_BUTTON, url: message.links.read },
+    options,
   );
 }
 
-function renderReminder(message: ReadingMessage): LineFlexMessage {
+function renderReminder(
+  message: ReadingMessage,
+  options: LineRenderOptions,
+): LineFlexMessage {
   const [first, second] = reminderLines(message);
   return bubble(
     first,
     [text(first, { weight: "bold" }), text(second, { size: "sm" })],
     { label: READ_BUTTON, url: message.links.read },
+    options,
   );
 }
 
-function renderBadges(message: BadgeMessage): LineFlexMessage {
+function renderBadges(
+  message: BadgeMessage,
+  options: LineRenderOptions,
+): LineFlexMessage {
   const stamps = message.badges.map(badgeLine);
   return bubble(
     [BADGE_HEADLINE, ...stamps].join("\n"),
@@ -131,12 +156,16 @@ function renderBadges(message: BadgeMessage): LineFlexMessage {
       ...stamps.map((stamp) => text(stamp, { size: "sm" })),
     ],
     { label: BADGES_BUTTON, url: message.links.badges },
+    options,
   );
 }
 
-export function renderLine(message: MessageContext): LineFlexMessage {
-  if (message.kind === "BADGE") return renderBadges(message);
+export function renderLine(
+  message: MessageContext,
+  options: LineRenderOptions = {},
+): LineFlexMessage {
+  if (message.kind === "BADGE") return renderBadges(message, options);
   return message.kind === "REMINDER"
-    ? renderReminder(message)
-    : renderNewReading(message);
+    ? renderReminder(message, options)
+    : renderNewReading(message, options);
 }

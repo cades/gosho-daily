@@ -33,7 +33,10 @@ export function channelRegistry(): Partial<Record<ChannelType, Channel>> {
     channels.TELEGRAM = createTelegramChannel({ token: telegram.botToken });
   if (email)
     channels.EMAIL = createEmailChannel({ sender: createMailSender(email) });
-  if (line) channels.LINE = createLineChannel(lineApi(line.accessToken));
+  if (line)
+    channels.LINE = createLineChannel(lineApi(line.accessToken), {
+      liffId: line.liffId,
+    });
   return channels;
 }
 

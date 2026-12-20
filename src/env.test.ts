@@ -63,7 +63,22 @@ describe("parseServerEnv", () => {
       LINE_CHANNEL_SECRET: " s ",
       LINE_CHANNEL_ACCESS_TOKEN: "t\n",
     }));
-    expect(env.line).toEqual({ channelSecret: "s", accessToken: "t" });
+    expect(env.line).toEqual({ channelSecret: "s", accessToken: "t", liffId: null });
+  });
+
+  test("LINE_LIFF_ID is read only when it looks like a LIFF ID", () => {
+    const line = (liff: string) =>
+      parseServerEnv(vars({
+        GOSHO_KEY: KEY,
+        LINE_CHANNEL_SECRET: "s",
+        LINE_CHANNEL_ACCESS_TOKEN: "t",
+        LINE_LIFF_ID: liff,
+      })).line;
+    expect(line(" 1657123456-AbCdEfGh ")?.liffId).toBe("1657123456-AbCdEfGh");
+    expect(line("https://liff.line.me/1657123456-AbCdEfGh")?.liffId).toBeNull();
+    expect(
+      parseServerEnv(vars({ GOSHO_KEY: KEY, LINE_LIFF_ID: "1657123456-AbCdEfGh" })).line,
+    ).toBeNull();
   });
 
   test("APP_ORIGIN is optional and loses a trailing slash", () => {

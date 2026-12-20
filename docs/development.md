@@ -84,6 +84,7 @@ pnpm exec wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
 | `EMAIL_FROM` | Text | 寄件人，例如 `御書每日研讀 <gosho@你的網域>`，網域要先在 Resend 驗證。不設的話用 Resend 的測試寄件地址，只能寄到你的 Resend 帳號信箱 |
 | `LINE_CHANNEL_SECRET` | Secret | 你的 LINE 官方帳號的 channel secret，用來驗 webhook 的簽章 |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Secret | 你的 LINE 官方帳號的 channel access token，用來推播 |
+| `LINE_LIFF_ID` | Text | 選用。LIFF app 的 ID（`數字-英數字`），設了之後通知的按鈕會在 LINE 裡打開 app |
 | `APP_ORIGIN` | Text | 網站的網址。不設的話，程式在你登入時記下你用的網址 |
 
 ## 匯入自己的內容檔

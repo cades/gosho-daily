@@ -125,7 +125,27 @@ https://gosho-daily.你的名字.workers.dev
 10. 用手機加你的官方帳號好友：在 LINE Official Account Manager 的官方帳號首頁，有「加入好友」的 QR code 和連結。加好友之後，它會回你「請到御書網站的通知設定頁，按『連結 LINE』」，表示 webhook 接好了。
 11. 用**手機**打開你的網址 →「設定」→「通知」，按「連結 LINE」。LINE 會打開官方帳號的聊天室，訊息已經打好（「連結」加一串字），直接按傳送。它回「連結好了」就完成了。
 
-接好之後，每天會照你選的時間在 LINE 收到一段，按「讀這段」會用手機的瀏覽器打開 app（不是 LINE 裡面的瀏覽器），所以手機的瀏覽器要先登入過；建議做第 6 步，用 Face ID 登入比較快。在 LINE 傳「暫停」暫停、「恢復」恢復、「解除連結」解除連結。
+接好之後，每天會照你選的時間在 LINE 收到一段。在 LINE 傳「暫停」暫停、「恢復」恢復、「解除連結」解除連結。
+
+按「讀這段」預設會用手機的瀏覽器打開 app，所以手機的瀏覽器要先登入過（建議做第 6 步，用 Face ID 登入比較快）。想直接在 LINE 裡讀，做下面這段。
+
+**在 LINE 裡打開（選用，建議）**
+
+做完之後，「讀這段」會在 LINE 裡打開 app，不用登入。讀到一半可以把它縮小（往下滑，或右上角選單的「縮小」），先去聊天，回來再接著讀。iPhone 要 LINE 12.18 以上；Android 要 LINE 15.0 以上，而且要允許 LINE「顯示在其他應用程式上層」。免費，也不算在每月的推播則數裡。
+
+12. 到 [LINE Developers Console](https://developers.line.biz/console/)，點**跟官方帳號同一個** provider（第 2 步建的那個）。一定要同一個：不同 provider 看到的 LINE 帳號 ID 不一樣，app 會認不出是你。
+13. 按 **Create a new channel** → **LINE Login**。Channel name 和 description 隨便填（名稱不能有「LINE」這個字），App types 勾 **Web app**，填你的 email，看過條款再按 **Create**。channel 會停在「Developing」，不用改成 Published：這樣只有你這個管理員能用它登入，剛好。
+14. 在這個 LINE Login channel 的 **LIFF** 分頁按 **Add**：
+    - **LIFF app name**：隨便取，例如「御書」（一樣不能有「LINE」）。
+    - **Size**：選 **Full**。選別的就不能縮小。
+    - **Endpoint URL**：`https://你的網址/line`
+    - **Scopes**：只勾 **openid**。不要勾 `chat_message.write`，勾了就不能縮小。
+    - **Add friend option**：Off。
+
+    按 **Add**，會得到一個 **LIFF ID**，長得像 `1657123456-AbCdEfGh`。
+15. 回到 Cloudflare 後台你的 Worker → **Settings** → **Variables and Secrets** → **Add**：Type 選 **Text**，名稱 `LINE_LIFF_ID`，值貼 LIFF ID（只要那串 ID，不要整個網址）。按 **Deploy**。
+
+之後收到的通知，按「讀這段」就會在 LINE 裡打開。設之前已經送到的通知，按鈕還是會開瀏覽器。
 
 關於費用：LINE 官方帳號的免費方案每月可以推播 200 則（[LINE 官方說明](https://tw.linebiz.com/column/LINEOA-2026-Price-Plan/)，2026 年 11 月起的方案）。每天一段，加上沒讀時的提醒和蓋到新章的通知，一個月通常幾十則。官方帳號回你的訊息（例如回「暫停了」）不算在裡面。免費方案不能加購，也不會自動扣錢；真的用完了，那個月剩下的通知會送不出去，下個月 1 號重新計算。
 
@@ -261,6 +281,8 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 | 按「寄確認信」說只能寄到註冊 Resend 的信箱 | 改填你註冊 Resend 用的 email，或照「用 Email 收」最後一段改用自己的網域 |
 | 按「寄確認信」說寄不出去 | 確認 `RESEND_API_KEY` 是完整的 `re_` 開頭那串，前後沒有空白。到 Resend 後台的 **Emails** 或 **Logs** 看有沒有錯誤 |
 | 確認信或御書的信收不到 | 先看垃圾信匣。用測試寄件地址的信比較容易被當成垃圾信，把 `onboarding@resend.dev` 加進聯絡人 |
+| 從 LINE 打開時說「這個 LINE 帳號還沒有連結御書推播」 | 先照「用 LINE 收」第 11 步連結。已經連結了的話，第 12 步的 LINE Login channel 可能建在別的 provider，要建在跟官方帳號同一個 provider 底下 |
+| 按「讀這段」還是開瀏覽器 | `LINE_LIFF_ID` 要是 `數字-英數字` 那串，不是 `https://liff.line.me/...` 整個網址。設好之後新送的通知才會在 LINE 裡打開 |
 | 設定頁沒有 LINE | 「用 LINE 收」第 8 步的 `LINE_CHANNEL_SECRET` 和 `LINE_CHANNEL_ACCESS_TOKEN` 兩個都要加，名稱要一字不差 |
 | 加官方帳號好友之後它沒回話，或回的是 LINE 的預設訊息 | 確認「用 LINE 收」第 3 步「Webhook」打開、「自動回應訊息」關掉，第 2 步的 Webhook 網址填對、第 7 步 **Use webhook** 打開，而且第 9 步有登出再登入。在 LINE Developers Console 的 **Messaging API** 分頁，Webhook URL 應該是 `你的網址/api/line/webhook`，按 **Verify** 要顯示 Success |
 | 按「連結 LINE」說連不上 LINE | `LINE_CHANNEL_ACCESS_TOKEN` 可能貼錯或少貼了一段。照「用 LINE 收」第 6 步重新 Issue 一串，貼到 Cloudflare 再試 |

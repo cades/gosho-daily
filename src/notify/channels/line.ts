@@ -1,16 +1,19 @@
 import type { LineApi } from "~/line/api";
 
-import { renderLine } from "../templates/line";
+import { type LineRenderOptions, renderLine } from "../templates/line";
 import type { Channel, SendResult } from "../types";
 
 /** Sends readings to the owner's LINE account through their Official Account. */
-export function createLineChannel(api: Pick<LineApi, "push">): Channel {
+export function createLineChannel(
+  api: Pick<LineApi, "push">,
+  options: LineRenderOptions = {},
+): Channel {
   return {
     type: "LINE",
     async send(userId, message): Promise<SendResult> {
       let response;
       try {
-        response = await api.push(userId, [renderLine(message)]);
+        response = await api.push(userId, [renderLine(message, options)]);
       } catch {
         return { ok: false, permanent: false, reason: "line network error" };
       }
