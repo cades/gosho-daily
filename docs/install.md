@@ -101,7 +101,7 @@ https://gosho-daily.你的名字.workers.dev
 **開官方帳號，打開 Messaging API**
 
 1. 到 [LINE Official Account Manager](https://manager.line.biz) 用你的 LINE 帳號登入，建立一個 LINE 官方帳號。名稱隨便取（例如「我的御書」），方案用免費的「輕用量」就夠了。
-2. 在官方帳號的頁面，點右上角「設定」→ 左邊「Messaging API」→「啟用 Messaging API」。第一次會要你填名字和 email 建一個開發者帳號，再選或建立一個「服務提供者」（provider），名稱也隨便取。provider 選了之後不能換，建一個新的最單純。
+2. 在官方帳號的頁面，點右上角「設定」→ 左邊「Messaging API」→「啟用 Messaging API」。第一次會要你填名字和 email 建一個開發者帳號，再選或建立一個「服務提供者」（provider），名稱也隨便取。provider 選了之後不能換，建一個新的最單純。啟用之後，同一頁的 **Webhook 網址** 填 `https://你的網址/api/line/webhook`（你的網址就是第 2 步部署完拿到的那個，結尾不要多斜線），按儲存。沒填這個，下一步的「Webhook」打不開。
 3. 同一頁的左邊「回應設定」：「Webhook」打開，「自動回應訊息」關掉，「加入好友的歡迎訊息」也可以關掉。這樣你傳給官方帳號的訊息才會交給你的 app 回答。
 
 **拿兩串密碼**
@@ -109,7 +109,7 @@ https://gosho-daily.你的名字.workers.dev
 4. 到 [LINE Developers Console](https://developers.line.biz/console/)，用同一個 LINE 帳號登入，點剛才的 provider，再點跟官方帳號同名的 channel。
 5. **Basic settings** 分頁拉到下面，複製 **Channel secret**。
 6. **Messaging API** 分頁拉到最下面，在 **Channel access token** 按 **Issue**，複製那一長串。這兩串都等於官方帳號的密碼，不要給別人。
-7. 同一個 **Messaging API** 分頁，確認 **Use webhook** 是打開的。Webhook URL 不用自己填，第 9 步登入時程式會自動填。
+7. 同一個 **Messaging API** 分頁，確認 **Webhook URL** 是第 2 步填的網址，**Use webhook** 是打開的。
 
 **設到 Cloudflare**
 
@@ -118,7 +118,7 @@ https://gosho-daily.你的名字.workers.dev
    - 名稱 `LINE_CHANNEL_ACCESS_TOKEN`，值是第 6 步的 channel access token。
 
    按 **Deploy**（或 Save）。
-9. 回到你的網址，**登出再登入一次**。登入時程式會把官方帳號的 webhook 接到你的網址。
+9. 回到你的網址，**登出再登入一次**，讓程式讀到剛加的兩個設定。登入時程式也會再把 webhook 網址設一次，以後網址換了會自動跟上。
 
 **加好友、連結**
 
@@ -262,7 +262,7 @@ app 會自己再檢查一次 Access 給的身分（簽章、AUD、email），ema
 | 按「寄確認信」說寄不出去 | 確認 `RESEND_API_KEY` 是完整的 `re_` 開頭那串，前後沒有空白。到 Resend 後台的 **Emails** 或 **Logs** 看有沒有錯誤 |
 | 確認信或御書的信收不到 | 先看垃圾信匣。用測試寄件地址的信比較容易被當成垃圾信，把 `onboarding@resend.dev` 加進聯絡人 |
 | 設定頁沒有 LINE | 「用 LINE 收」第 8 步的 `LINE_CHANNEL_SECRET` 和 `LINE_CHANNEL_ACCESS_TOKEN` 兩個都要加，名稱要一字不差 |
-| 加官方帳號好友之後它沒回話，或回的是 LINE 的預設訊息 | 確認「用 LINE 收」第 3 步「Webhook」打開、「自動回應訊息」關掉，第 7 步 **Use webhook** 打開，而且第 9 步有登出再登入。在 LINE Developers Console 的 **Messaging API** 分頁，Webhook URL 應該是 `你的網址/api/line/webhook`，按 **Verify** 要顯示 Success |
+| 加官方帳號好友之後它沒回話，或回的是 LINE 的預設訊息 | 確認「用 LINE 收」第 3 步「Webhook」打開、「自動回應訊息」關掉，第 2 步的 Webhook 網址填對、第 7 步 **Use webhook** 打開，而且第 9 步有登出再登入。在 LINE Developers Console 的 **Messaging API** 分頁，Webhook URL 應該是 `你的網址/api/line/webhook`，按 **Verify** 要顯示 Success |
 | 按「連結 LINE」說連不上 LINE | `LINE_CHANNEL_ACCESS_TOKEN` 可能貼錯或少貼了一段。照「用 LINE 收」第 6 步重新 Issue 一串，貼到 Cloudflare 再試 |
 | 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/gosho-daily/issues) 開一個 issue，附上截圖 |
 
