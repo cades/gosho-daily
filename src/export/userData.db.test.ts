@@ -26,7 +26,12 @@ beforeAll(async () => {
   for (const memberId of [OWNER_ID, "someone-else"]) {
     await client.subscriber.create({ data: { memberId, lastVerifiedAt: now } });
     await client.note.create({
-      data: { memberId, readingId: reading.id, body: `${memberId} 的筆記\n第二行` },
+      data: {
+        memberId,
+        readingId: reading.id,
+        body: `${memberId} 的筆記\n第二行`,
+        createdAt: now,
+      },
     });
     await client.completion.create({
       data: { memberId, readingId: reading.id, paragraphIds: reading.paragraphIds },

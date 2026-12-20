@@ -7,6 +7,8 @@ import { removePasskey } from "~/auth/passkeys";
 import { requireMember } from "~/auth/requireMember";
 import { db } from "~/db";
 import { getServerEnv } from "~/env";
+import { lineApi } from "~/line/api";
+import { lineLinkUrl } from "~/line/link";
 import { renderVerificationEmail } from "~/notify/templates/email";
 import { mailSender } from "~/notify/channels/registry";
 import { requestOrigin } from "~/origin";
@@ -28,6 +30,7 @@ import {
 import {
   createLinkToken,
   telegramStartUrl,
+  unlinkChannel,
   unlinkTelegram,
 } from "~/telegram/link";
 
@@ -148,6 +151,35 @@ export async function toggleEmailAction(formData: FormData) {
 export async function removeEmailAction() {
   const { memberId } = await requireMember(NOTIFICATIONS);
   await removeEmail(db(), memberId);
+  refreshNotificationPages();
+}
+
+export async function connectLineAction() {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  const { line } = getServerEnv();
+  if (!line) redirect(NOTIFICATIONS);
+  const basicId = await lineApi(line.accessToken)
+    .basicId()
+    .catch(() => null);
+  if (!basicId) redirect(`${NOTIFICATIONS}?line=unreachable`);
+  const token = await createLinkToken(db(), memberId, new Date(), "LINE");
+  redirect(lineLinkUrl(basicId, token));
+}
+
+export async function toggleLineAction(formData: FormData) {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  const enabled = formData.get("enabled") === "1";
+  const channel = await db().contactChannel.findUnique({
+    where: { memberId_type: { memberId, type: "LINE" } },
+  });
+  if (channel && channel.disabledReason !== "BLOCKED")
+    await setChannelEnabled(db(), memberId, "LINE", enabled, new Date());
+  refreshNotificationPages();
+}
+
+export async function unlinkLineAction() {
+  const { memberId } = await requireMember(NOTIFICATIONS);
+  await unlinkChannel(db(), memberId, "LINE");
   refreshNotificationPages();
 }
 

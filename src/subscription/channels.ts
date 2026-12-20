@@ -1,11 +1,12 @@
 import type { ChannelType, PrismaClient } from "~/gosho-db";
 
-// Telegram needs a bot and email needs a mail service (RESEND_API_KEY); the
-// settings page offers each one only once it is set up. LINE stays in the
-// schema but isn't offered.
+// Telegram needs a bot, email a mail service (RESEND_API_KEY) and LINE an
+// Official Account (LINE_CHANNEL_SECRET and LINE_CHANNEL_ACCESS_TOKEN); the
+// settings page offers each one only once it is set up.
 export const OFFERED_CHANNEL_TYPES: readonly ChannelType[] = [
   "TELEGRAM",
   "EMAIL",
+  "LINE",
 ];
 
 export const enabledOfferedChannel = {

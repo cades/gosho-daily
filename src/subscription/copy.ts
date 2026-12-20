@@ -63,17 +63,27 @@ export function noChannelsHint(
   telegramConfigured: boolean,
   email: ChannelHintState = null,
   emailConfigured = false,
+  line: ChannelHintState = null,
+  lineConfigured = false,
 ): string {
   if (emailConfigured && email?.disabledReason === "UNVERIFIED")
     return "按確認信裡的連結，就會開始用 Email 收到御書。";
   if (telegramConfigured && telegram?.disabledReason === "BLOCKED")
     return "重新連結下面的 Telegram，就會收到御書。";
+  if (lineConfigured && line?.disabledReason === "BLOCKED")
+    return "在 LINE 解除封鎖你的官方帳號，就會收到御書。";
   if (telegramConfigured && telegram)
     return "打開下面的 Telegram 通知，就會收到御書。";
+  if (lineConfigured && line) return "打開下面的 LINE 通知，就會收到御書。";
   if (emailConfigured && email) return "打開下面的 Email 通知，就會收到御書。";
-  if (telegramConfigured && emailConfigured)
-    return "連結下面的 Telegram，或填你的 Email，就會收到御書。";
-  if (telegramConfigured) return "連結下面的 Telegram，就會收到御書。";
-  if (emailConfigured) return "在下面填你的 Email，就會收到御書。";
-  return "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 Email 收」那段接 Email，就能在這裡打開。";
+  const chats = [
+    ...(telegramConfigured ? ["Telegram"] : []),
+    ...(lineConfigured ? ["LINE"] : []),
+  ];
+  const ways = [
+    ...(chats.length > 0 ? [`連結下面的 ${chats.join(" 或 ")}`] : []),
+    ...(emailConfigured ? [chats.length > 0 ? "或填你的 Email" : "在下面填你的 Email"] : []),
+  ];
+  if (ways.length > 0) return `${ways.join("，")}，就會收到御書。`;
+  return "這個網站還沒設定通知管道。照安裝說明的第 5 步接 Telegram，或照「用 LINE 收」「用 Email 收」那兩段接 LINE、Email，就能在這裡打開。";
 }

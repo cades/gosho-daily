@@ -5,6 +5,7 @@ import type { ChannelType } from "~/gosho-db";
 
 import type { MailSender, OutgoingMail } from "../mail";
 import { renderEmail } from "../templates/email";
+import { renderLine } from "../templates/line";
 import { renderTelegram } from "../templates/telegram";
 import type { Channel, MessageContext } from "../types";
 
@@ -56,13 +57,18 @@ export function createOutboxChannel(type: ChannelType, dir: string): Channel {
   return {
     type,
     async send(address, message) {
-      const email = type === "EMAIL";
+      const [extension, content] =
+        type === "EMAIL"
+          ? ["html", emailPage(address, message)]
+          : type === "LINE"
+            ? ["json", JSON.stringify(renderLine(message), null, 2)]
+            : ["txt", telegramText(message)];
       await mkdir(/* turbopackIgnore: true */ dir, { recursive: true });
       const name = await writeUnique(
         dir,
         `${new Date().toISOString()}-${type}`,
-        email ? "html" : "txt",
-        email ? emailPage(address, message) : telegramText(message),
+        extension,
+        content,
       );
       return { ok: true, providerMessageId: name };
     },

@@ -40,6 +40,11 @@ function parseEmail(raw: NodeJS.ProcessEnv): EmailConfig | null {
   };
 }
 
+const lineSchema = z.object({
+  LINE_CHANNEL_SECRET: nonEmpty,
+  LINE_CHANNEL_ACCESS_TOKEN: nonEmpty,
+});
+
 export type ServerEnv = {
   /** The owner's sign-in key, or null while GOSHO_KEY is not set. */
   loginKey: string | null;
@@ -58,6 +63,8 @@ export type ServerEnv = {
   } | null;
   /** Email delivery, when a mail service is set up (RESEND_API_KEY). */
   email: EmailConfig | null;
+  /** The owner's own LINE Official Account, when both settings are set. */
+  line: { channelSecret: string; accessToken: string } | null;
   /** Cloudflare Access on the sign-in path, when all three settings are set. */
   access: AccessConfig | null;
   accessProblem: "incomplete" | null;
@@ -73,6 +80,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
   const fallback = () => randomBytes(32).toString("hex");
 
   const telegram = telegramSchema.safeParse(raw);
+  const line = lineSchema.safeParse(raw);
   const origin = z.url().safeParse(raw.APP_ORIGIN);
 
   return {
@@ -92,6 +100,13 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
           }
         : null,
     email: parseEmail(raw),
+    line:
+      line.success && loginKey
+        ? {
+            channelSecret: line.data.LINE_CHANNEL_SECRET.trim(),
+            accessToken: line.data.LINE_CHANNEL_ACCESS_TOKEN.trim(),
+          }
+        : null,
     ...parseAccessSettings(raw),
     dev: {
       login: !isProduction && raw.GOSHO_DEV_LOGIN === "1",

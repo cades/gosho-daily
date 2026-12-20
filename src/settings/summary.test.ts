@@ -23,10 +23,25 @@ describe("notificationSummary", () => {
     ["unsubscribed", true, "你已取消訂閱"],
     ["not-onboarded", true, "還沒完成開始設定"],
     ["no-channels", true, "還沒有打開任何通知"],
-    ["no-channels", false, "還沒設定 Telegram"],
+    ["no-channels", false, "還沒設定通知管道"],
     ["paused", false, "推播已暫停"],
-  ] as const)("held back by %s, Telegram set up: %s", (reason, telegramConfigured, expected) => {
-    expect(notificationSummary({ reason, telegramConfigured })).toBe(expected);
+  ] as const)("held back by %s, a channel set up: %s", (reason, anyConfigured, expected) => {
+    expect(
+      notificationSummary({ reason, anyConfigured, enabled: ["TELEGRAM"] }),
+    ).toBe(expected);
+  });
+
+  test("names every channel that is on", () => {
+    expect(
+      notificationSummary({
+        reason: null,
+        anyConfigured: true,
+        enabled: ["TELEGRAM", "EMAIL", "LINE"],
+      }),
+    ).toBe("Telegram、Email、LINE 已開啟");
+    expect(
+      notificationSummary({ reason: null, anyConfigured: true, enabled: ["LINE"] }),
+    ).toBe("LINE 已開啟");
   });
 });
 

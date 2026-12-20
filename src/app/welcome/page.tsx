@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireMember } from "~/auth/requireMember";
 import { db } from "~/db";
+import { getServerEnv } from "~/env";
 import { DEFAULT_SEND_MINUTE } from "~/schedule/rules";
 import { loadRouteChoices } from "~/subscription/loadRouteChoices";
 
@@ -76,7 +77,7 @@ export default async function WelcomePage({
           </label>
         )}
         <p className="text-sm text-muted-foreground">
-          想用 Telegram
+          想用 {getServerEnv().line ? "Telegram 或 LINE" : "Telegram"}
           收的話，完成設定後到通知設定頁連結。都不選也可以直接在網站上閱讀。
         </p>
         <button type="submit" className={primaryButtonClass}>
