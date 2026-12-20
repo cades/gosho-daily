@@ -344,6 +344,13 @@ function listWorks<T extends { at: number; parts: DateParts }>(
   return listed;
 }
 
+function sameLetterKey(
+  title: string,
+  { sortDate, precision, leapMonth }: Omit<Written, "text">,
+): string {
+  return [title, sortDate, precision, leapMonth].join("|");
+}
+
 function timeline(
   input: OrientationInput,
   written: DateParts,
@@ -362,7 +369,14 @@ function timeline(
   );
   if (events.length === 0) return null;
 
+  // The official 御書 lists a few letters twice under the same title and
+  // date, such as a fragment in one volume and the fuller text found later
+  // in another. Show each such letter once, and not beside itself.
+  const seen = new Set([sameLetterKey(input.gosho.title, input.gosho.written)]);
   const others = input.others.flatMap((o) => {
+    const key = sameLetterKey(o.title, o);
+    if (seen.has(key)) return [];
+    seen.add(key);
     const parts = writtenParts(o);
     return parts
       ? [{ ...o, parts, at: toYearFraction(parts), end: partsEnd(parts) }]

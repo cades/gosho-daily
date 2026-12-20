@@ -333,6 +333,40 @@ describe("time card", () => {
     expect(time.moreThisYear).toBe(0);
   });
 
+  test("shows a letter listed twice under the same title and date once", () => {
+    const input = nyosetsu();
+    input.others = [
+      ...input.others,
+      {
+        id: "410",
+        title: "佐渡御書",
+        sortDate: "1272-03-20",
+        precision: "day",
+        leapMonth: false,
+        href: "/r/410/x",
+      },
+      {
+        id: "411",
+        title: "如說修行抄",
+        sortDate: "1273-05-01",
+        precision: "month",
+        leapMonth: false,
+        href: "/r/411/x",
+      },
+    ];
+    const time = card(buildOrientation(input), "time");
+    expect(
+      time.rows.filter((r) => r.text === "〈佐渡御書〉").map((r) => r.href),
+    ).toEqual(["/r/032/x"]);
+    expect(time.rows.filter((r) => r.text === "〈如說修行抄〉")).toHaveLength(
+      1,
+    );
+    expect(time.rows.find((r) => r.kind === "current")!.note).toBe(
+      "同一個月還寫了〈諸法實相抄〉",
+    );
+    expect(time.moreThisYear).toBe(0);
+  });
+
   test("leap month is not same month", () => {
     const time = card(buildOrientation(nyosetsu()), "time");
     const current = time.rows.find((r) => r.kind === "current")!;
