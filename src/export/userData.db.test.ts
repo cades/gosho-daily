@@ -34,9 +34,16 @@ beforeAll(async () => {
       },
     });
     await client.completion.create({
-      data: { memberId, readingId: reading.id, paragraphIds: reading.paragraphIds },
+      data: {
+        memberId,
+        readingId: reading.id,
+        paragraphIds: reading.paragraphIds,
+        completedAt: now,
+      },
     });
-    await client.badgeAward.create({ data: { memberId, badgeId: badge.id } });
+    await client.badgeAward.create({
+      data: { memberId, badgeId: badge.id, awardedAt: now },
+    });
     await client.dailyPractice.create({ data: { memberId, day: "2026-12-18", goal: "測試目標" } });
   }
   await client.note.create({
