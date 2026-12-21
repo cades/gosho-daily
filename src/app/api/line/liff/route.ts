@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { currentSession } from "~/auth/currentSession";
 import { sessionCookie } from "~/auth/session";
 import { db } from "~/db";
 import { getServerEnv } from "~/env";
@@ -43,4 +44,9 @@ export async function POST(request: Request) {
   });
   response.cookies.set(sessionCookie(outcome.sessionToken, origin));
   return response;
+}
+
+/** Lets the LINE entry page check that the session cookie was kept. */
+export async function GET() {
+  return NextResponse.json({ signedIn: (await currentSession()) !== null });
 }

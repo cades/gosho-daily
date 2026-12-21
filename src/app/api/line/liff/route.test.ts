@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 const env = vi.hoisted(() => ({
   sessionSecret: "s".repeat(32),
@@ -8,6 +8,8 @@ const env = vi.hoisted(() => ({
 }));
 vi.mock("~/env", () => ({ getServerEnv: () => env }));
 vi.mock("~/db", () => ({ db: () => ({}) }));
+const session = vi.hoisted(() => ({ current: null as { memberId: string } | null }));
+vi.mock("~/auth/currentSession", () => ({ currentSession: async () => session.current }));
 
 const completeLiffLogin = vi.fn();
 vi.mock("~/line/liffLogin", () => ({
@@ -55,4 +57,11 @@ test("a refusal is passed on without a cookie", async () => {
   const response = await send("https://gosho.example");
   expect(await response.json()).toEqual({ kind: "not-linked" });
   expect(response.headers.get("set-cookie")).toBeNull();
+});
+
+test("GET says whether the session cookie came back", async () => {
+  session.current = null;
+  expect(await (await GET()).json()).toEqual({ signedIn: false });
+  session.current = { memberId: "owner" };
+  expect(await (await GET()).json()).toEqual({ signedIn: true });
 });
